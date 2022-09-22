@@ -1,0 +1,18 @@
+#ifndef _Drv_LED_H
+#define _Drv_LED_H
+
+
+#define LED_Green_En() { FP55 = 0; }    //????????
+#define LED_Green_Dis() { FP55 = 1; }   //?¡§??????
+
+#define LED_Red_En() { FP56 = 0; }      //?????¨§??
+#define LED_Red_Dis() { FP56 = 1; }     //?¡§???¨§??
+
+#define LED_Yellow_En() { FP57 = 0; }   //????????
+#define LED_Yellow_Dis() { FP57 = 1; }  //?¡§??????
+
+void Drv_Led_Set(void);
+void LED_CloseAll(void);
+
+
+#endif

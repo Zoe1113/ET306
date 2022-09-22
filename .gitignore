@@ -1,0 +1,11 @@
+/Bin/*.sn8
+*.as
+*.asm
+*.dbg
+*.dep
+*.i
+*.o
+*.sn8
+/Bin/程序记录.txt
+*.lst
+*.plo

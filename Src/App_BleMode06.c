@@ -453,7 +453,6 @@ void App_Upload_Temperature(void)
 
 
 	uint16 L_Temp;
-
 	g_Ble_TxData[0] = Ble_Header1;	//包头
 	g_Ble_TxData[1] = Ble_Header2;
 	g_Ble_TxData[2] = Ble_Header3;
@@ -465,98 +464,93 @@ void App_Upload_Temperature(void)
 	L_datalenth = Index_data;
 
 	//读取总记录号和记忆号的EEPROM存放地址（注意耳温、额温、物温不是每款都有）
-	// for (l_readloop = 0; l_readloop < 2; l_readloop ++ )
-	// {
-		L_MemAdd = I2C_Add_EarMem;   //记忆混存，直接读取改地址作为开始地址就可          //+l_readloop;;
-//		L_MemAdd = I2C_Add_ForeMem + l_readloop;
+	L_MemAdd = I2C_Add_EarMem;   //记忆混存，直接读取改地址作为开始地址就可 
+	I2C_masterInit();
+	L_MemTotalNo = I2C_Random_R(L_MemAdd);		//读取总记录号
+	L_MemNo = I2C_Random_R(L_MemAdd + I2C_Add_Offset);		//读取记忆号
+	I2C_Disable();
+
+	for ( i = 0; i < L_MemTotalNo; i++ )      //读取总数
+	{
+		L_MemAdd = Mem_EarAdd;
+		L_MemAdd += (L_MemNo - 1) * 7;  
+
+		//获取温度
 		I2C_masterInit();
-		L_MemTotalNo = I2C_Random_R(L_MemAdd);		//读取总记录号
-		L_MemNo = I2C_Random_R(L_MemAdd + I2C_Add_Offset);		//读取记忆号
+		L_Temp = I2C_Random_R(L_MemAdd);
+		L_Temp = L_Temp << 8;
+		L_MemAdd++;
+		L_Temp |= I2C_Random_R(L_MemAdd);
+		//获取时
+		L_MemAdd++;
+		g_HourMem = I2C_Random_R(L_MemAdd);
+		//获取分
+		L_MemAdd++;
+		g_MinuteMem = I2C_Random_R(L_MemAdd);
+		//获取月
+		L_MemAdd++;
+		g_MonthMem = I2C_Random_R(L_MemAdd);
+		//获取日
+		L_MemAdd++;
+		g_DayMem = I2C_Random_R(L_MemAdd);
+		//获取年
+		L_MemAdd++;
+		g_YearMem = I2C_Random_R(L_MemAdd);		//只传20xx-2000后的值
 		I2C_Disable();
 
-		for ( i = 0; i < L_MemTotalNo; i++ )      //读取总数
+		//测量部位
+		if( (g_MonthMem & 0x20) == 0x20 )		//耳温
 		{
-			L_MemAdd = Mem_EarAdd;
+			g_Ble_TxData[L_datalenth++] = 0x01;
+			L_Checksum += 0x01;
+		}
+		else if( (g_MonthMem & 0x40) == 0x40 )	//额温
+		{
+			g_Ble_TxData[L_datalenth++] = 0x02;
+			L_Checksum += 0x02;
+		}
+		else
+		{
+			g_Ble_TxData[L_datalenth++] = 0x03;	//物温
+			L_Checksum += 0x03;
+		}
 
-			L_MemAdd += (L_MemNo - 1) * 7;  
+		//华氏第7位置1
+		if( uSetFlag.bits.Unit )
+		{
+			L_Temp |= 0x8000;
+		}
 
-			//获取温度
-			I2C_masterInit();
-			L_Temp = I2C_Random_R(L_MemAdd);
-			L_Temp = L_Temp << 8;
-			L_MemAdd++;
-			L_Temp |= I2C_Random_R(L_MemAdd);
-			//获取时
-			L_MemAdd++;
-			g_HourMem = I2C_Random_R(L_MemAdd);
-			//获取分
-			L_MemAdd++;
-			g_MinuteMem = I2C_Random_R(L_MemAdd);
-			//获取月
-			L_MemAdd++;
-			g_MonthMem = I2C_Random_R(L_MemAdd);
-			//获取日
-			L_MemAdd++;
-			g_DayMem = I2C_Random_R(L_MemAdd);
-			//获取年
-			L_MemAdd++;
-			g_YearMem = I2C_Random_R(L_MemAdd);		//只传20xx-2000后的值
-			I2C_Disable();
+		g_Ble_TxData[L_datalenth++] = L_Temp >> 8;
+		L_Checksum += L_Temp >> 8;
+		g_Ble_TxData[L_datalenth++] = L_Temp;
+		L_Checksum += L_Temp;
+		g_Ble_TxData[L_datalenth++] = g_YearMem;
+		L_Checksum += g_YearMem;
+		g_Ble_TxData[L_datalenth++] = g_MonthMem & 0x0F;
+		L_Checksum += g_MonthMem & 0x0F;
+		g_Ble_TxData[L_datalenth++] = g_DayMem;
+		L_Checksum += g_DayMem;
+		g_Ble_TxData[L_datalenth++] = g_HourMem;
+		L_Checksum += g_HourMem;
+		g_Ble_TxData[L_datalenth++] = g_MinuteMem;
+		L_Checksum += g_MinuteMem;
 
-			//测量部位
-			if( (g_MonthMem & 0x20) == 0x20 )		//耳温
+		//计算下个查询地址
+		L_MemNo --;
+		if( L_MemNo == 0 )
+		{
+			//如果总记录数小于10时，说明总记录数和记录号相等，否则最大为10
+			if( L_MemTotalNo < MemMaxArray )
 			{
-				g_Ble_TxData[L_datalenth++] = 0x01;
-				L_Checksum += 0x01;
-			}
-			else if( (g_MonthMem & 0x40) == 0x40 )	//额温
-			{
-				g_Ble_TxData[L_datalenth++] = 0x02;
-				L_Checksum += 0x02;
+				L_MemNo	= L_MemTotalNo;
 			}
 			else
 			{
-				g_Ble_TxData[L_datalenth++] = 0x03;	//物温
-				L_Checksum += 0x03;
-			}
-
-			//华氏第7位置1
-			if( uSetFlag.bits.Unit )
-			{
-				L_Temp |= 0x8000;
-			}
-
-			g_Ble_TxData[L_datalenth++] = L_Temp >> 8;
-			L_Checksum += L_Temp >> 8;
-			g_Ble_TxData[L_datalenth++] = L_Temp;
-			L_Checksum += L_Temp;
-			g_Ble_TxData[L_datalenth++] = g_YearMem;
-			L_Checksum += g_YearMem;
-			g_Ble_TxData[L_datalenth++] = g_MonthMem & 0x0F;
-			L_Checksum += g_MonthMem & 0x0F;
-			g_Ble_TxData[L_datalenth++] = g_DayMem;
-			L_Checksum += g_DayMem;
-			g_Ble_TxData[L_datalenth++] = g_HourMem;
-			L_Checksum += g_HourMem;
-			g_Ble_TxData[L_datalenth++] = g_MinuteMem;
-			L_Checksum += g_MinuteMem;
-
-			//计算下个查询地址
-			L_MemNo --;
-			if( L_MemNo == 0 )
-			{
-				//如果总记录数小于10时，说明总记录数和记录号相等，否则最大为10
-				if( L_MemTotalNo < MemMaxArray )
-				{
-					L_MemNo	= L_MemTotalNo;
-				}
-				else
-				{
-					L_MemNo = MemMaxArray;
-				}
+				L_MemNo = MemMaxArray;
 			}
 		}
-	// }
+	}
 	L_datalenth = L_datalenth + 3;			//加checksum和tail3个字节
 	g_Ble_TxData[Index_lenth] = L_datalenth >> 8;
 	L_Checksum += L_datalenth >> 8;
@@ -566,6 +560,7 @@ void App_Upload_Temperature(void)
 	g_Ble_TxData[L_datalenth++] = L_Checksum;
 	g_Ble_TxData[L_datalenth++] = Ble_End1;
 	g_Ble_TxData[L_datalenth++] = Ble_End2;
+
 }
 
 #endif

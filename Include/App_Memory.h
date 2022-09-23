@@ -1,11 +1,9 @@
 #ifndef _App_Memory_H
 #define _App_Memory_H
 
-#if Soft_Code != 435
-	#define MemMaxArray 0x1E	//定义最大记忆组数  2020-0620 修改，适配记忆缓存
-#else
-	#define MemMaxArray 0x0A	//定义最大记忆组数 10组记忆
-#endif
+
+#define MemMaxArray 0x1E	//定义最大记忆组数  2020-0620 修改，适配记忆缓存
+
 
 extern volatile bit F_MemNull;				//记忆为空标志位
 extern volatile bit F_Mem_FirstEnter;

@@ -205,22 +205,19 @@ static int16 Disp_Mem(void)
 		//获取月
 		L_MemAdd++;
 		g_MonthMem = I2C_Random_R(L_MemAdd);
-		#if Soft_Code != 435
-			g_MonthMem_momeory = g_MonthMem;
-			if( g_MonthMem & 0x40 )        //额温   2020-0620 修改，适配记忆缓存
-			{
-				lcd_obj_clr();		//清除物温标志
-				lcd_forehead_en();	//显示额温标志
-			}
-			else                                      //物体温度标志
-			{
-				lcd_forehead_clr();	//清除额温标志
-				lcd_obj_en();       //显示物体温度			
-			}
-			g_MonthMem &= 0x0F;
-		#else
-			Disp_ModeSign();	//显示模式符号
-		#endif
+
+		g_MonthMem_momeory = g_MonthMem;
+		if( g_MonthMem & 0x40 )        //额温   2020-0620 修改，适配记忆缓存
+		{
+			lcd_obj_clr();		//清除物温标志
+			lcd_forehead_en();	//显示额温标志
+		}
+		else                                      //物体温度标志
+		{
+			lcd_forehead_clr();	//清除额温标志
+			lcd_obj_en();       //显示物体温度			
+		}
+		g_MonthMem &= 0x0F;
 
 		//获取日
 		L_MemAdd++;
@@ -281,37 +278,22 @@ void Mem_Store(int16 L_Temp)
 	uint8 L_tempbuf;
 
 	Mem_Init();
-		if ( g_MemTotalNo < MemMaxArray )            //如果当前模式下数组存储没有满30组
-		{
-			g_MemTotalNo ++;                         //总记录号+1
-			g_MemNo	++;                              //记忆地址+1
-		}
-		else
-		{
-			g_MemNo ++;                              //记忆地址+1
-			if ( g_MemNo == (g_MemTotalNo + 1) )     //记忆地址到了31，重新从1开始保存
-			{
-				g_MemNo = 0x01;                      //地址从1开始
-			}
-		}
-	#if Soft_Code != 435
-		L_MemAdd = I2C_Add_EarMem;                  //读取地址选择为耳温的总记录号
-	#else
-	//读取总记录号和记忆号的EEPROM存放地址
-	switch (eTestmode_num)
+	
+	if ( g_MemTotalNo < MemMaxArray )            //如果当前模式下数组存储没有满30组
 	{
-		case Foreheadmode:
-			L_MemAdd = 	I2C_Add_ForeMem;
-			break;
-		case Objectmode:
-			L_MemAdd = 	I2C_Add_ObjMem;
-			break;
-		//生产、黑体模式均放obj存储区域
-		default:
-			L_MemAdd = 	I2C_Add_ObjMem;
-			break;
+		g_MemTotalNo ++;                         //总记录号+1
+		g_MemNo	++;                              //记忆地址+1
 	}
-	#endif
+	else
+	{
+		g_MemNo ++;                              //记忆地址+1
+		if ( g_MemNo == (g_MemTotalNo + 1) )     //记忆地址到了31，重新从1开始保存
+		{
+			g_MemNo = 0x01;                      //地址从1开始
+		}
+	}
+
+	L_MemAdd = I2C_Add_EarMem;                  //读取地址选择为耳温的总记录号
 	I2C_masterInit();
 
 	//存储记录总数和记录号
@@ -340,32 +322,27 @@ void Mem_Store(int16 L_Temp)
 	Delay1ms(5);
 	//存储月
 	L_MemAdd++;
-
-	#if Soft_Code != 435
-		L_tempbuf = g_Month;
-		//读取总记录号和记忆号的EEPROM存放地址
-		switch (eTestmode_num)
-		{
-			// case Earmode:
-			// 	L_tempbuf = g_Month | 0x20;
-			// 	break;
-			case Foreheadmode:
-				L_tempbuf = g_Month | 0x40;
-				break;
-			case Objectmode:
-				L_tempbuf = g_Month;
-				break;
-			//生产、黑体模式均放obj存储区域
-			default:
-				L_tempbuf = g_Month;
-				break;
-		}
+	L_tempbuf = g_Month;
+	//读取总记录号和记忆号的EEPROM存放地址
+	switch (eTestmode_num)
+	{
+		// case Earmode:
+		// 	L_tempbuf = g_Month | 0x20;
+		// 	break;
+		case Foreheadmode:
+			L_tempbuf = g_Month | 0x40;
+			break;
+		case Objectmode:
+			L_tempbuf = g_Month;
+			break;
+		//生产、黑体模式均放obj存储区域
+		default:
+			L_tempbuf = g_Month;
+			break;
+	}
 
 
 		I2C_Byte_W(L_MemAdd, L_tempbuf);             //第五字节，存储温度
-	#else
-		I2C_Byte_W(L_MemAdd, g_Month);             //第五字节，存储温度
-	#endif
 	Delay1ms(5);
 	//存储日
 	L_MemAdd++;
@@ -390,27 +367,9 @@ void Mem_Store(int16 L_Temp)
 void Read_Mem_RecordNo(void)
 {
 	uint8 L_MemAdd;
-	#if Soft_Code != 435
-		L_MemAdd = I2C_Add_EarMem;                   //此记忆缓存的程序将耳闻的地址作为总记录号
-	#else
-		//读取总记录号和记忆号的EEPROM存放地址
-		switch (eTestmode_num)
-		{
-			case Earmode:
-				L_MemAdd = 	I2C_Add_EarMem;
-				break;
-			case Foreheadmode:
-				L_MemAdd = 	I2C_Add_ForeMem;
-				break;
-			case Objectmode:
-				L_MemAdd = 	I2C_Add_ObjMem;
-				break;
-			//生产、黑体模式均放obj存储区域
-			default:
-				L_MemAdd = 	I2C_Add_ObjMem;
-				break;
-		}
-	#endif
+
+	L_MemAdd = I2C_Add_EarMem;                   //此记忆缓存的程序将耳闻的地址作为总记录号
+
 	I2C_masterInit();
 	g_MemTotalNo = I2C_Random_R(L_MemAdd);		//读取总记录号
 	g_MemNo = I2C_Random_R(L_MemAdd + I2C_Add_Offset);		//读取记忆号
@@ -429,30 +388,9 @@ void Read_Mem_RecordNo(void)
 uint8 Read_Mem_Address(uint8 L_MemNo)
 {
 	uint8 L_MemAdd;
-	#if Soft_Code != 435
+
 	//计算地址
 	L_MemAdd = (0x20+(L_MemNo - 1) * 7);    //该记忆缓存，所以地址可以按顺序存放下去即可
-	#else
-		//根据不同模式决定读取的EEPROM地址
-		switch (eTestmode_num)
-		{
-			case Earmode:
-				L_MemAdd = 	Mem_EarAdd;
-				break;
-			case Foreheadmode:
-				L_MemAdd = 	Mem_ForeAdd;
-				break;
-			case Objectmode:
-				L_MemAdd = 	Mem_ObjAdd;
-				break;
-			//生产、黑体模式均放obj存储区域
-			default:
-				L_MemAdd = 	Mem_ObjAdd;
-				break;
-		}
-		//计算地址
-		L_MemAdd += (L_MemNo - 1) * 7;
-	#endif
 	return L_MemAdd;
 }
 /**************************************************************************

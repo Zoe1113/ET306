@@ -370,11 +370,14 @@ void App_TestingMode(void)
 					eAMK_PlayStatus = Play_Temp;
 				}
 			#else
-				if( uErrFlag.bits.Hi || uStaFlag.bits.Fever ||uErrFlag.bits.Lo)
+				if( uErrFlag.bits.Hi || uStaFlag.bits.Fever )
 				{
-					BZ_Beep125();	
+					uStaFlag.bits.Fever = 0;
+					g_beep_time = 42;
+					g_beep_loop = 4;
+					eBeep_Status = Enable_beep;
 				}
-				else if( uErrFlag.g_ErrFlag )
+				else if( uErrFlag.g_ErrFlag || uErrFlag.bits.Lo )
 				{
 					g_beep_time = 14;
 					g_beep_loop = 4;

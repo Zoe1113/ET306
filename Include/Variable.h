@@ -30,7 +30,7 @@
 #define Func_debug 0 	//1：开启debug测试，0：未开启debug测试
 
 
-#define Soft_Code 435
+#define Soft_Code 744
 
 //请仔细核对基础特性编码表！！！！！！
 
@@ -107,26 +107,70 @@
 	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
 #endif
 
-#if Soft_Code == 435
+/***********************国内程序************************/
+#if Soft_Code == 740	//206
+	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 1	//0表示非接触，1表示接触
+	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
+	#define Func_Obj 0			//0：无物温功能，1：有物温功能
+	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Have_Voice_Func 0   //是否开启语音功能
+	#define Voice_Lang 0		//1:英文，0：中文
+	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
+	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
+	#define nation 0     			//1:开启测距功能   0：关闭测距功能
+#endif
+
+#if Soft_Code == 741	//206v
+	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 1	//0表示非接触，1表示接触
+	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
+	#define Func_Obj 0			//0：无物温功能，1：有物温功能
+	#define Func_3color	0		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Have_Voice_Func 1   //是否开启语音功能
+	#define Voice_Lang 0		//1:英文，0：中文
+	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
+	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
+#endif
+
+
+#if Soft_Code == 742	//306
+	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0	//0表示非接触，1表示接触
+	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
+	#define Func_Obj 0			//0：无物温功能，1：有物温功能
+	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Have_Voice_Func 0   //是否开启语音功能
+	#define Voice_Lang 0		//1:英文，0：中文
+	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
+	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
+#endif
+
+#if Soft_Code == 743	//306v
+	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0	//0表示非接触，1表示接触
+	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
+	#define Func_Obj 0			//0：无物温功能，1：有物温功能
+	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Have_Voice_Func 1   //是否开启语音功能
+	#define Voice_Lang 0		//1:英文，0：中文
+	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
+	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
+#endif
+
+
+#if Soft_Code == 744	//306b
 	#define Func_Ble 1	//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0	//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 1			//0：无物温功能，1：有物温功能
-	#define Func_3color	0		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
-	#define Have_Voice_Func 0   //是否开启语音功能
-	#define Voice_Lang 1		//1:英文，0：中文
-	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
-	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
-#endif
-
-/***********************国内程序************************/
-
-#if Soft_Code == 1002	//306b
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
-	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
@@ -137,62 +181,6 @@
 	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
 #endif
 
-#if Soft_Code == 1001	//306
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
-	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 0			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
-	#define Have_Voice_Func 0   //是否开启语音功能
-	#define Voice_Lang 0		//1:英文，0：中文
-	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
-	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
-#endif
-
-#if Soft_Code == 1002	//306v
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
-	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 0			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
-	#define Have_Voice_Func 1   //是否开启语音功能
-	#define Voice_Lang 0		//1:英文，0：中文
-	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
-	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
-#endif
-
-
-#if Soft_Code == 1003	//206
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 1	//0表示非接触，1表示接触
-	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 0			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
-	#define Have_Voice_Func 0   //是否开启语音功能
-	#define Voice_Lang 0		//1:英文，0：中文
-	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
-	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
-#endif
-
-#if Soft_Code == 1004	//206v
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 1	//0表示非接触，1表示接触
-	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 0			//0：无物温功能，1：有物温功能
-	#define Func_3color	0		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
-	#define Have_Voice_Func 1   //是否开启语音功能
-	#define Voice_Lang 0		//1:英文，0：中文
-	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
-	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
-#endif
 
 #define Enable 1
 #define Disable 0

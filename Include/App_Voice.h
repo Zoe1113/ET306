@@ -47,7 +47,7 @@ extern uint16 g_DiDo;		//Êý¾Ý¶Î
 
 typedef enum
 {
-    Play_Ready = 0,
+    Play_Ready = 1,
     Play_Stop,
     Play_Di,
     Play_Clean,
@@ -61,7 +61,7 @@ typedef enum
     Play_Wait
 }ePlayVoice;
 
-extern ePlayVoice eAMK_PlayStatus;
+// extern ePlayVoice eAMK_PlayStatus;
 
 void AM5BA_SPI_Init(void);
 void AM5BA_Power_Enable(void);
@@ -73,6 +73,7 @@ void AM5BA_Send_Cmd(uint8 L_LLCode, uint8 L_SSCode, uint16 L_DIDO);
 // void App_StopPlay(void);
 // void App_PlayVoice2(void);
 void App_PlayVoice3(void);
+void PlayStatueParam(uint8 SetGetFlag, ePlayVoice StatueIn, ePlayVoice *pStatueOut);
 
 
 #endif

@@ -53,11 +53,14 @@ void App_SetMode(void)
 		#if Have_Voice_Func
 			if( uSetFlag.bits.VoiceEnable )
 			{
-				eAMK_PlayStatus = Play_Stop;
-				App_PlayVoice3();
-				Delay10ms(1);
-				eAMK_PlayStatus = Play_Di;
-				App_PlayVoice3();
+				PlayStatueParam(2 , 0 , 0);
+				PlayStatueParam(1 , Play_Stop,0);
+				PlayStatueParam(1 , Play_Di,0);
+				// eAMK_PlayStatus = Play_Stop;
+				// App_PlayVoice3();
+				// Delay10ms(1);
+				// eAMK_PlayStatus = Play_Di;
+				// App_PlayVoice3();
 			}
 		#endif
 
@@ -71,6 +74,7 @@ void App_SetMode(void)
 		//绑定检测判断，放这里的作用(只允许绑定厂在设置态进入，逼员工必须开机全显后进入)
 		Cal_Inspect_Detect();
 	}
+	
 
 	//开机键按下并抬起后才触发切换设置项并更新显示(ET05/ETH)
 	if( uKeyPress.bits.OKeyPress )
@@ -88,12 +92,16 @@ void App_SetMode(void)
 		}
 		else if (eMain_Task == Task_Setmode)
 		{
-			#if Have_Voice_Func
-				if (eSetTask > Set_VoiceOnOff)
+			#if Have_VoiceLang_Change
+				if (eSetTask > Set_VoiceOnOff)	
 					eSetTask = Set_End;
 			#else
-				if (eSetTask > Set_Day)
+				//删除设置界面对语种的设置
+				if (eSetTask == Set_Unit)	
 					eSetTask = Set_End;
+
+				if (eSetTask == Set_VoiceLang)	
+					eSetTask = Set_VoiceOnOff;
 			#endif
 		}
 		else
@@ -204,9 +212,9 @@ void App_SetMode(void)
 
   			//发射率
 			case Set_Emission:
-				g_Emission ++;
-				if( g_Emission > 100 )
-					g_Emission = 96;
+				// g_Emission ++;
+				// if( g_Emission > 100 )
+				// 	g_Emission = 96;
 				break;
 
  			//表格选项
@@ -284,10 +292,12 @@ void App_SetMode(void)
 					lcd_voice_volumn_en();
 					AM5BA_SPI_Init();
 					AM5BA_Power_Enable();
-					eAMK_PlayStatus = Play_VolumeMax;
-					App_PlayVoice3();
-					Delay1ms(6);
-					eAMK_PlayStatus = Play_Di;
+					PlayStatueParam(1 , Play_VolumeMax,0);
+                    PlayStatueParam(1 , Play_Di,0);
+					// eAMK_PlayStatus = Play_VolumeMax;
+					// App_PlayVoice3();
+					// Delay1ms(6);
+					// eAMK_PlayStatus = Play_Di;
 				}
 				else
 				{
@@ -305,7 +315,7 @@ void App_SetMode(void)
   			//发射率
 			case Set_Emission:
 				Clr_Disp();
-				Disp_Temp(0,0,0, (uint16)g_Emission*10);
+				Disp_Temp(0,0,0, (uint16)100*10);
 				break;
 
  			//表格选项

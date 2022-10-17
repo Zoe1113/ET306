@@ -7,6 +7,7 @@
 修订记录：
 **************************************************************************/
 #include "Include.h"
+#if !Have_Voice_Func
 
 eBeep eBeep_Status;
 uint8 g_beep_time;	//蜂鸣时长（10ms时基）
@@ -138,3 +139,4 @@ void BZ_Beep400(void)
 	Delay10ms(14);		//延迟140ms
 #endif
 }
+#endif

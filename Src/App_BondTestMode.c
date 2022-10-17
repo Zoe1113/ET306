@@ -41,14 +41,25 @@ void App_BondTestMode(void)
 			#if Have_Voice_Func
 				AM5BA_SPI_Init();
 				AM5BA_Power_Enable();
-				eAMK_PlayStatus = Play_Stop;
+				PlayStatueParam(2 , 0 , 0);
+				PlayStatueParam(1 , Play_Stop,0);
+				PlayStatueParam(1 , Play_VolumeMax,0);
+				PlayStatueParam(1 , Play_Di,0);
 				App_PlayVoice3();
 				Delay10ms(1);
-				eAMK_PlayStatus = Play_VolumeMax;
 				App_PlayVoice3();
 				Delay10ms(1);
-				eAMK_PlayStatus = Play_Di;
 				App_PlayVoice3();
+				// AM5BA_SPI_Init();
+				// AM5BA_Power_Enable();
+				// eAMK_PlayStatus = Play_Stop;
+				// App_PlayVoice3();
+				// Delay10ms(1);
+				// eAMK_PlayStatus = Play_VolumeMax;
+				// App_PlayVoice3();
+				// Delay10ms(1);
+				// eAMK_PlayStatus = Play_Di;
+				// App_PlayVoice3();
 			#else
 				BZ_Beep125();
 			#endif

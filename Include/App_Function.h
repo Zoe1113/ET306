@@ -13,7 +13,7 @@ void Tone_Init(void);
 void Fever_alarm(int16 Temp);
 uint8 LeapYear_Judge( uint16 L_Buf );
 void Temp_Relate(void);
-void Emissivity_correction(void);
+// void Emissivity_correction(void);
 void Body_MeasureRange_Check(void);
 void Obj_MeasureRange_Check(void);
 void NtcTableWider_Check(void);

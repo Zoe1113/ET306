@@ -18,7 +18,7 @@
 uint8 g_LLCode;		//指令段
 uint16 g_DiDo;		//数据段
 
-ePlayVoice eAMK_PlayStatus;
+// ePlayVoice eAMK_PlayStatus;
 
 /******** 本程序的疑问 **********
 1、无数据还是要发0000 ok
@@ -32,6 +32,66 @@ ePlayVoice eAMK_PlayStatus;
 ******************************/
 
 /**************************************************************************
+函数名称：  void PlayStatueParam(bit SetGetFlag, ePlayVoice Statue)
+函数功能：  语音播放参数设置读取函数
+输入参数：  SetGetFlag: 2：清空参数 1:存入参数 0：读取参数  表明是清空，存入，输出。
+           StatueIn：语音函数参数
+           *pStatueOut:通过指针返回参数
+输出参数：  无
+返回值  ：  无
+占用空间：  
+备    注：  
+**************************************************************************/
+void PlayStatueParam(uint8 SetGetFlag, ePlayVoice StatueIn, ePlayVoice *pStatueOut)
+{
+    /*最大设置参数深度*/
+    static ePlayVoice StatueParam[4];   
+    /*SetStatueParamNo：已存入的数据的个数，GetStatueParamNo：已取出数据的个数*/ 
+    static int8 SetStatueParamNo = 0, GetStatueParamNo = 0;
+
+    /*Flag=2时，清空所有的数据*/ 
+    if(2 == SetGetFlag)
+    {
+        for(uint8 i = 0;i<4;i++)
+            StatueParam[i] = 0;
+        SetStatueParamNo = 0;
+        GetStatueParamNo = 0;
+    }
+    /*Flag=1时，将StatueIn的参数存入数组中*/ 
+    else if(1 == SetGetFlag)
+    {
+        if(SetStatueParamNo < 3)
+        {
+            StatueParam[SetStatueParamNo] = StatueIn;
+            SetStatueParamNo++;
+        }
+    }
+    /*Flag=0时，取出存入至数组的值，并通过*pStatueOut返回*/ 
+    else
+    {
+        /*如果数组非0*/ 
+        /*注意：枚举类型的第一个成员不应该设置成0，会应发此处的逻辑错误*/ 
+        if(StatueParam[GetStatueParamNo])
+        {
+            *pStatueOut = StatueParam[GetStatueParamNo];
+            StatueParam[GetStatueParamNo] = 0;
+            if(StatueParam[GetStatueParamNo+1])
+                GetStatueParamNo++;
+            else
+            {
+                GetStatueParamNo = 0;
+                SetStatueParamNo = 0;
+            }
+        }
+        else
+        {
+            GetStatueParamNo = 0;
+            SetStatueParamNo = 0;
+        }   
+    }
+}
+
+/**************************************************************************
 函数名称：	void App_PlayVoice(uint8 L_LLCode, uint8 L_SSCode, uint16 L_DIDO)
 函数功能：	SPI初始化
 输入参数：	无
@@ -42,6 +102,8 @@ ePlayVoice eAMK_PlayStatus;
 **************************************************************************/
 void App_PlayVoice3(void)
 {
+    static ePlayVoice eAMK_PlayStatus;
+	PlayStatueParam(0,0,&eAMK_PlayStatus);
     switch( eAMK_PlayStatus )
     {
         case Play_Ready:

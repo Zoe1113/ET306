@@ -104,6 +104,14 @@ void main(void)
 		}
 	}
 
+	#if Have_Voice_Func
+		#if Voice_Lang
+			g_LLCode = lang_En;
+		#else
+			g_LLCode = lang_Ch;
+		#endif
+	#endif
+
 	TC1Init();	//TC1设置（10ms）
 	T0Init();	//开启RTC中断
 	FGIE = 1;	//使能总中断等
@@ -116,7 +124,6 @@ void main(void)
 		{
 			F_10ms=0;
 			Time_Creat_20ms_50ms();
-			App_Beep();	//蜂鸣
 		}
 
 		//20ms任务轮询
@@ -134,13 +141,7 @@ void main(void)
 
 				//模式切换,检测是否在可测量距离范围内
 				if(Text_Readyok==1)			//需要进入开始测量的状态
-				{
-
-					#if Have_Voice_Func					//语音的表需要停止上一次的语音播报
-						eAMK_PlayStatus = Play_Stop;
-						App_PlayVoice3();
-					#endif		
-						
+				{							
 					distance_get = LTR553_Disval_back();		//测量距离
 					if(distance_get>g_Distance)					//判断距离是否大于设定值
 					{
@@ -224,11 +225,6 @@ void main(void)
 			#endif
 		}
 
-		#if Have_Voice_Func
-			if( uSetFlag.bits.VoiceEnable )
-				App_PlayVoice3();
-		#endif
-
 		//仅用户模式的耳温、额温、物温启用蓝牙传输，其他均不启动蓝牙传输
 		#if Func_Ble
 			if( uSetFlag.bits.BleEnable == Enable )
@@ -236,6 +232,11 @@ void main(void)
 				if( eMain_Task != Task_BondTestmode && ( eTestmode_num == Foreheadmode || eTestmode_num == Objectmode ) )
 					App_BleMode();
 			}
+		#endif
+
+		#if Have_Voice_Func
+			if( uSetFlag.bits.VoiceEnable )
+				App_PlayVoice3();
 		#endif
 		
 		//主任务(10ms轮询，因为ADC基本是16ms，不可以20ms）

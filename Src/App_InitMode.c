@@ -67,7 +67,9 @@ void App_InitMode(void)
 				Auto_TurnOff_Time_Sel();	//关机时间选择
 				eInitTask_Sta = Init_Err;
 				#if Have_Voice_Func
-					eAMK_PlayStatus = Play_Lowbat;
+					PlayStatueParam(2 , 0 , 0);
+                    PlayStatueParam(1 , Play_Lowbat,0);
+					// eAMK_PlayStatus = Play_Lowbat;
 				#endif
 			}
 			else
@@ -76,7 +78,9 @@ void App_InitMode(void)
 				F_LED_Enable = Enable;	//开启背光
 
 				#if Have_Voice_Func
-					eAMK_PlayStatus = Play_Di;
+					PlayStatueParam(2 , 0 , 0);
+	                PlayStatueParam(1 , Play_Di,0);
+					// eAMK_PlayStatus = Play_Di;
 				#else
 					BZ_Beep125();
 				#endif

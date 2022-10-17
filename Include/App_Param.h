@@ -28,9 +28,9 @@
 #define IdentifyCode            0x37        //识别码
 
 /****************************************系数相关RAM定义****************************************/
-extern uint8 g_HumanRatio;			//人体系数
+// extern uint8 g_HumanRatio;			//人体系数
 extern uint8 g_Emission;			//发射率
-extern uint8 g_PcRatio;				//耳套修正
+// extern uint8 g_PcRatio;				//耳套修正
 extern uint8 g_CheckSum;			//CRC校验位
 
 void Param_Init(void);

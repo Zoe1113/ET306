@@ -66,7 +66,7 @@ void Lcd_Init( void )
 **************************************************************************/
 void Disp_Time( bit F_time, bit F_Format, uint8 left, uint8 right)
 {
-	uint16 R_LCD1,R_LCD2,R_LCD3,R_LCD4;
+	uint8 R_LCD1,R_LCD2,R_LCD3,R_LCD4;
 
 	//如果是时间且12小时制则进行转换
 	if( F_Format )
@@ -137,7 +137,7 @@ void Disp_Time( bit F_time, bit F_Format, uint8 left, uint8 right)
 **************************************************************************/
 void Disp_Year(uint16 L_buf)
 {
-	uint16 R_LCD1,R_LCD2;
+	uint8 R_LCD1,R_LCD2;
 
 	L_buf -= 2000;
 
@@ -202,7 +202,7 @@ void Clr_SetTime( uint8 L_Blink )
 **************************************************************************/
 void Disp_Temp(bit Point, bit High, bit Unit, int16 Temp)
 {
-	uint16 R_LCD1,R_LCD2,R_LCD3,R_LCD4,R_LCD5;
+	uint8 R_LCD1,R_LCD2,R_LCD3,R_LCD4,R_LCD5;
 	bit F_NegFlag = 0;
 
 	//如果为负数转出正数，同时-20.00禁止显示高精度
@@ -298,7 +298,7 @@ void Disp_Temp(bit Point, bit High, bit Unit, int16 Temp)
 **************************************************************************/
 void Disp_Code(uint16 num)
 {
-	uint16 R_LCD1,R_LCD2,R_LCD3;
+	uint8 R_LCD1,R_LCD2,R_LCD3;
 
 	//取百位
 	R_LCD1 = num / 100;
@@ -328,7 +328,7 @@ void Disp_Code(uint16 num)
 **************************************************************************/
 void Disp_Version(uint16 num)
 {
-	uint16 R_LCD1,R_LCD2;
+	uint8 R_LCD1,R_LCD2;
 
 	//取十位
 	R_LCD1 = num / 10;
@@ -650,10 +650,10 @@ void Disp_Ready(void)
     lcd14 = 0x02;
     lcd15 = 0x00;
 	lcd9 = 0x00;	//模式标志全部清除
+	Disp_VoiceSign();
 	lcd_smileface_clr();	//清哭笑脸（从测试态退出）
 	lcd_badface_clr();
     lcd_mem_clr();   //清M标志（从记忆态退出）
-	Disp_VoiceSign();
 }
 
 /**************************************************************************
@@ -708,6 +708,7 @@ void Disp_Testing(void)
     lcd13 = 0x00;
     lcd14 = 0x02;
     lcd15 = 0x00;	
+	Disp_VoiceSign();
 }
 
 /**************************************************************************

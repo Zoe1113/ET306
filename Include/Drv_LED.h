@@ -11,7 +11,6 @@
 #define LED_Yellow_En() { FP57 = 0; }   //????????
 #define LED_Yellow_Dis() { FP57 = 1; }  //?¡§??????
 
-void Drv_Led_Set(void);
 void LED_CloseAll(void);
 
 

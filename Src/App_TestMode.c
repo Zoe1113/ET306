@@ -56,7 +56,12 @@ void App_TestingMode(void)
 			//关背光
 			LED_CloseAll();
 
-
+			#if Have_Voice_Func
+                PlayStatueParam(2 , 0 , 0); 
+                PlayStatueParam(1 , Play_Stop,0);
+                // eAMK_PlayStatus = Play_Stop;
+                // App_PlayVoice3();
+            #endif
 
 			//退出记忆模式，则还原变量
 			if( F_MemoryMode )
@@ -358,30 +363,41 @@ void App_TestingMode(void)
 
 			#if Have_Voice_Func
 				if( uErrFlag.bits.Hi || uErrFlag.bits.Lo )
-					eAMK_PlayStatus = Play_Di;
+				{
+					PlayStatueParam(2 , 0 , 0); 
+                    PlayStatueParam(1 , Play_Di,0);
+					// eAMK_PlayStatus = Play_Di;
+				}
 				else if( uErrFlag.g_ErrFlag )
 				{
 					g_DiDo = (uint16)uErrFlag.g_ErrFlag;
-					eAMK_PlayStatus = Play_Errmsg;
+					PlayStatueParam(2 , 0 , 0); 
+					PlayStatueParam(1 , Play_Errmsg,0);
+					// eAMK_PlayStatus = Play_Errmsg;
 				}
 				else
 				{
+					PlayStatueParam(2 , 0 , 0);
 					g_DiDo = g_TpStep_Disp;
-					eAMK_PlayStatus = Play_Temp;
+					PlayStatueParam(1 , Play_Temp,0);
+					// g_DiDo = g_TpStep_Disp;
+					// eAMK_PlayStatus = Play_Temp;
 				}
 			#else
 				if( uErrFlag.bits.Hi || uStaFlag.bits.Fever )
 				{
 					uStaFlag.bits.Fever = 0;
-					g_beep_time = 42;
-					g_beep_loop = 4;
-					eBeep_Status = Enable_beep;
+					BZ_Beep125();
+					BZ_Beep50();
+					BZ_Beep50();
+					BZ_Beep50();
 				}
 				else if( uErrFlag.g_ErrFlag || uErrFlag.bits.Lo )
 				{
-					g_beep_time = 14;
-					g_beep_loop = 4;
-					eBeep_Status = Enable_beep;
+					BZ_Beep50();
+					BZ_Beep50();
+					BZ_Beep50();
+					BZ_Beep50();
 				}
 				else
 				{

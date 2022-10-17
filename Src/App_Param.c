@@ -11,9 +11,9 @@
 #include "Include.h"
 
 //变量定义
-uint8 g_HumanRatio;		//人体系数
-uint8 g_Emission;		//发射率
-uint8 g_PcRatio;		//耳套修正
+// uint8 g_HumanRatio;		//人体系数
+// uint8 g_Emission;		//发射率
+// uint8 g_PcRatio;		//耳套修正
 uint8 g_CheckSum;		//CRC校验位
 
 /**************************************************************************
@@ -68,17 +68,17 @@ void Param_Init(void)
 		Delay1ms(5);
 	#endif
 
-	I2C_Byte_W(I2C_Add_Emission, 0x64);		//发射率：1.00（仅耳温需要）
-	Delay1ms(5);
+	// I2C_Byte_W(I2C_Add_Emission, 0x64);		//发射率：1.00（仅耳温需要）
+	// Delay1ms(5);
 
-	I2C_Byte_W(I2C_Add_HumanRatio, 0x14);	//人体系数：0.02（仅耳温需要）
-	Delay1ms(5);
+	// I2C_Byte_W(I2C_Add_HumanRatio, 0x14);	//人体系数：0.02（仅耳温需要）
+	// Delay1ms(5);
 
-	I2C_Byte_W(I2C_Add_PcRatio, 0x37);		//耳套系数：0.55（仅耳温需要）
-	Delay1ms(5);
+	// I2C_Byte_W(I2C_Add_PcRatio, 0x37);		//耳套系数：0.55（仅耳温需要）
+	// Delay1ms(5);
 
-	I2C_Byte_W(I2C_Add_PcStatus, 0x00);		//耳套状态：080H：有耳套；00H：无耳套（仅ETA需要）
-	Delay1ms(5);
+	// I2C_Byte_W(I2C_Add_PcStatus, 0x00);		//耳套状态：080H：有耳套；00H：无耳套（仅ETA需要）
+	// Delay1ms(5);
 
 	I2C_Byte_W(I2C_Add_EarMem, 0x00);		//存耳温记忆总记录数
 	Delay1ms(5);
@@ -173,17 +173,17 @@ void Param_Check(void)
    	    uStaFlag.bits.TableNum = 1;		//E2值为0，表1；	E2值为1，表2；
 	Delay1ms(5);
 
-	//耳温适用
-    g_Emission = I2C_Random_R(I2C_Add_Emission);		//人体发射率
-	Delay1ms(5);
+	// //耳温适用
+    // g_Emission = I2C_Random_R(I2C_Add_Emission);		//人体发射率
+	// Delay1ms(5);
 
 	//耳温适用
-    g_HumanRatio = I2C_Random_R(I2C_Add_HumanRatio);	//人体系数
-	Delay1ms(5);
+    // g_HumanRatio = I2C_Random_R(I2C_Add_HumanRatio);	//人体系数
+	// Delay1ms(5);
 
-	//耳套功能适用
-    g_PcRatio = I2C_Random_R(I2C_Add_PcRatio);		//耳套系数
-	Delay1ms(5);
+	// //耳套功能适用
+    // g_PcRatio = I2C_Random_R(I2C_Add_PcRatio);		//耳套系数
+	// Delay1ms(5);
 
 	//仅适用于A款程序
     uStaFlag.bits.ProbeCover = 0;

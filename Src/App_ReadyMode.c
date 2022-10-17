@@ -105,11 +105,14 @@ void App_ReadyMode(void)
 						F_Er2_First = 1;
 						#if Have_Voice_Func
 							g_DiDo = uErrFlag.g_ErrFlag;
-							eAMK_PlayStatus = Play_Errmsg;
+							PlayStatueParam(2 , 0 , 0);
+                            PlayStatueParam(1 , Play_Errmsg,0);
+							// eAMK_PlayStatus = Play_Errmsg;
 						#else
-							g_beep_time = 14;
-							g_beep_loop = 4;
-							eBeep_Status = Enable_beep;
+							BZ_Beep50();
+							BZ_Beep50();
+							BZ_Beep50();
+							BZ_Beep50();
 						#endif
 					}
 				}
@@ -124,7 +127,9 @@ void App_ReadyMode(void)
 				if(( F_Er2_First==1 )&&( uErrFlag.bits.Er2==0 ))   //ER2出现过错误并且已经恢复
 				{
 					#if Have_Voice_Func
-						eAMK_PlayStatus = Play_Di;
+						PlayStatueParam(2 , 0 , 0);
+                        PlayStatueParam(1 , Play_Di,0);
+						// eAMK_PlayStatus = Play_Di;
 					#else
 						BZ_Beep50();
 						BZ_Beep50();		//蜂鸣2声

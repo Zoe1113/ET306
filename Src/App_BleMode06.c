@@ -446,7 +446,7 @@ uint8 L_MemNo;
 void App_Upload_Temperature(void)
 {
 	uint8 i;
-	uint8 l_readloop;
+	// uint8 l_readloop;
 	uint8 L_datalenth;
 	uint8 L_MemAdd;
 	uint8 L_Checksum = 0;

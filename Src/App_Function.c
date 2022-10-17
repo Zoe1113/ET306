@@ -29,11 +29,14 @@ uint8 Hex2Bcd[3];	//hex转bcd后bcd码存储区
 void Tone_Init(void)
 {
 	#if Have_Voice_Func
-		eAMK_PlayStatus = Play_Stop;
-		App_PlayVoice3();
-		Delay10ms(1);
-		eAMK_PlayStatus = Play_Di;
-		App_PlayVoice3();
+		PlayStatueParam(2 , 0 , 0);
+		PlayStatueParam(1 , Play_Stop,0);
+		PlayStatueParam(1 , Play_Di,0);
+		// eAMK_PlayStatus = Play_Stop;
+		// App_PlayVoice3();
+		// Delay10ms(1);
+		// eAMK_PlayStatus = Play_Di;
+		// App_PlayVoice3();
 	#else
 		BZ_Beep125();
 	#endif
@@ -257,10 +260,10 @@ void Temp_Relate(void)
 备    注：	TPCount=TPCountH*系数/100
 原理:		其实并不是发射率调整,因为发射率应该是进行除法操作,这里的目的是降低TP值以使温度与口腔等效而乘以某个特定的系数
 **************************************************************************/
-void Emissivity_correction(void)
-{
-	g_TpCount = (int32)g_TpCount * g_Emission / 100;
-}
+// void Emissivity_correction(void)
+// {
+// 	g_TpCount = (int32)g_TpCount * g_Emission / 100;
+// }
 
 /**************************************************************************
 函数名称：	void Body_MeasureRange_Check(void)

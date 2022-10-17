@@ -43,8 +43,10 @@ void App_Sleep(void)
 
 			#if Have_Voice_Func
 				F_FirstBroadcast = 0;
-				eAMK_PlayStatus = Play_Stop;
-				App_PlayVoice3();
+				/*清空语音处理函数的内容*/
+				PlayStatueParam(2 , 0 , 0);
+				PlayStatueParam(1 , Play_Stop,0);
+				AM5BA_Send_Cmd(LL_Stop, SS_Stop, Nodata);
 			#endif
 
 			//记忆状态初始化
@@ -54,8 +56,12 @@ void App_Sleep(void)
 			F_DispNtc_Time_Date_En = 0;
 			F_FirstEnter_SetMode = 0;
 
-			Drv_BZ_Disable();
-			eBeep_Status = Stop_beep;	//关蜂鸣
+			FTC2ENB = 0 ;		//关闭TC0定时器
+			FPWM7OUT = 0 ;		//关闭 PT10 pwm 4KHZ输出
+			Port_BZ = 0;
+			// Drv_BZ_Disable();
+			// eBeep_Status = Stop_beep;	//关蜂鸣
+			
 			LED_CloseAll();	//关背光
 			Disp_OFF();
 			Delay10ms(50);
@@ -75,7 +81,9 @@ void App_Sleep(void)
 					#if Have_Voice_Func
 						if( uSetFlag.bits.VoiceEnable )
 						{
-							eAMK_PlayStatus = Play_Di;
+							PlayStatueParam(2 , 0 , 0);
+							PlayStatueParam(1 , Play_Di,0);
+							// eAMK_PlayStatus = Play_Di;
 							App_PlayVoice3();
 						}
 					#else
@@ -196,7 +204,9 @@ void App_Sleep(void)
 						#if Have_Voice_Func
 							AM5BA_SPI_Init();
 							AM5BA_Power_Enable();
-							eAMK_PlayStatus = Play_VolumeMax;
+							PlayStatueParam(2 , 0 , 0);
+                         	PlayStatueParam(1 , Play_VolumeMax,0);
+							// eAMK_PlayStatus = Play_VolumeMax;
 						#else
 							BZ_Beep50();
 						#endif
@@ -229,8 +239,9 @@ void App_Sleep(void)
 			#if Have_Voice_Func
 				AM5BA_SPI_Init();
 				AM5BA_Power_Enable();
-				eAMK_PlayStatus = Play_VolumeMax;
-				App_PlayVoice3();
+				PlayStatueParam(2 , 0 , 0);
+				PlayStatueParam(1 , Play_VolumeMax,0);
+				// App_PlayVoice3();
 			#endif
 		default:
 			break;

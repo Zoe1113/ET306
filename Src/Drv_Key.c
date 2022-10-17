@@ -195,8 +195,10 @@ void App_KeyProcess(void)
 				// if( !F_FirstBroadcast )
 				// {
 					// F_FirstBroadcast = 1;
-					eAMK_PlayStatus = Play_Di;
+					// eAMK_PlayStatus = Play_Di;
 				// }
+				PlayStatueParam(2 , 0 , 0);
+                PlayStatueParam(1 , Play_Di,0);
 			#else
 				BZ_Beep50();
 				BZ_Beep50();		//·äÃù2Éù

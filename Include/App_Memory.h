@@ -1,8 +1,11 @@
 #ifndef _App_Memory_H
 #define _App_Memory_H
 
-
+#if nation == 1 
 #define MemMaxArray 0x1E	//定义最大记忆组数  2020-0620 修改，适配记忆缓存
+#else
+#define MemMaxArray 0x0A	//定义最大记忆组数  2020-0620 修改，适配记忆缓存
+#endif 
 
 
 extern volatile bit F_MemNull;				//记忆为空标志位

@@ -29,14 +29,10 @@ uint8 Hex2Bcd[3];	//hex×ªbcdºóbcdÂë´æ´¢Çø
 void Tone_Init(void)
 {
 	#if Have_Voice_Func
-		PlayStatueParam(2 , 0 , 0);
-		PlayStatueParam(1 , Play_Stop,0);
-		PlayStatueParam(1 , Play_Di,0);
-		// eAMK_PlayStatus = Play_Stop;
-		// App_PlayVoice3();
-		// Delay10ms(1);
-		// eAMK_PlayStatus = Play_Di;
-		// App_PlayVoice3();
+		AM5BA_Send_Cmd(LL_Stop, SS_Stop, Nodata);
+		Delay10ms(1);
+		AM5BA_Send_Cmd(LL_Broadcast, SS_Di, Nodata);
+		Delay10ms(1);
 	#else
 		BZ_Beep125();
 	#endif

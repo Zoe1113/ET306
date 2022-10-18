@@ -112,6 +112,8 @@ void main(void)
 		#endif
 	#endif
 
+	Port_Power = 1;//上电语音不响，关闭语音供电，防止上电时会响；
+
 	TC1Init();	//TC1设置（10ms）
 	T0Init();	//开启RTC中断
 	FGIE = 1;	//使能总中断等
@@ -216,7 +218,7 @@ void main(void)
 				//蓝牙超时时间累加
 				g_ble_timeout ++;
 				//蓝牙标志闪烁
-				if( F_Ble_Blink && F_Ble_En && eMain_Task != Task_BondTestmode && eMain_Task != Task_Sleepmode )		//蓝牙连接，常亮
+				if( F_Ble_Blink && F_Ble_En && eMain_Task != Task_BondTestmode && eMain_Task != Task_Sleepmode && eMain_Task != Task_Calimode )		//蓝牙连接，常亮
 					lcd_ble_xor();
 				if( Ble_TimeoutErr==eBle_Sta )    	//如果在断线状态，长时间拉低
 				{

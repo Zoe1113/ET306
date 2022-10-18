@@ -372,14 +372,14 @@ Title=Build
 Buttons=MCAIAAAAAABBAIAAAAAANCAIAAAAAAOCAIAAAAAAGBAIAAAAAA
 [WorkState_v1_2.DockState.Bar-9]
 BarID=59399
-XPos=190
+XPos=189
 YPos=60
 MRUWidth=299
 Docking=True
 MRUDockID=59419
-MRUDockLeftPos=190
+MRUDockLeftPos=189
 MRUDockTopPos=60
-MRUDockRightPos=506
+MRUDockRightPos=505
 MRUDockBottomPos=90
 MRUFloatStyle=8196
 MRUFloatXPos=-1

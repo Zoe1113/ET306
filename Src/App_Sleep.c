@@ -56,11 +56,10 @@ void App_Sleep(void)
 			F_DispNtc_Time_Date_En = 0;
 			F_FirstEnter_SetMode = 0;
 
+			// 关蜂鸣
 			FTC2ENB = 0 ;		//关闭TC0定时器
 			FPWM7OUT = 0 ;		//关闭 PT10 pwm 4KHZ输出
 			Port_BZ = 0;
-			// Drv_BZ_Disable();
-			// eBeep_Status = Stop_beep;	//关蜂鸣
 			
 			LED_CloseAll();	//关背光
 			Disp_OFF();

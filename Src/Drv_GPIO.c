@@ -100,7 +100,7 @@ void GPIO_Init(void)
 
 	//P23-P27为seg口，LINK脚输入不上拉高,EN输出上拉低
 	//0: input mode, 1: output mode
-	P2M = 0x01;			//0b00000001
+	P2M = 0x05;			//0b00000001
 	//0: LCD functon pin, 1: IO pin
 	P2SEG = 0x07;		//0b00000111,P23-P27均为LCD口
 	//0: disable pullup, 1: enable pullup, pull resistor = 200k
@@ -169,13 +169,13 @@ void GPIO_PowerDown( void )
 
 	//P23-P27为seg口，BLE_Link和BLE_EN均输出低电平,其他均为输入上拉高电平
 	//0: input mode, 1: output mode
-	P2M = 0x03;			//0b00000011
+	P2M = 0x05;			//0b00000101
 	//0: LCD functon pin, 1: IO pin
 	P2SEG = 0x07;		//0b00000111,P23-P27均为LCD口
 	//0: disable pullup, 1: enable pullup, pull resistor = 200k
-	P2UR = 0x04;		//0b00000100
+	P2UR = 0x00;		//0b00000000
 	//0: low level, 1: high level
-	P2 = 0x04;			//0b00000100
+	P2 = 0x00;			//0b00000000
 
 	#if Func_Lvd
 		//LVD输入不上拉低电平,CF/C/F输出不上拉0，CAL/Debug输入上拉高电平,RGB输入上拉高

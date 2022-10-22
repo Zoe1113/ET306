@@ -19,7 +19,6 @@ enum eBondTestModeTask
 	BondTest_Tp ,
 	BondTest_Version ,
 	BondTest_Sensor ,
-	BondTest_Distance,
 	BondTest_Store,
 	BondTest_Err,
 	BondTest_End
@@ -189,45 +188,8 @@ void App_BondTestMode(void)
 					Delay10ms(100);		
 				}
 			}
-			#if Distence_En == 1
-				eBondTestTask = BondTest_Distance;
-			#else
 				eBondTestTask = BondTest_Store;
-			#endif
-			break;
 
-		case BondTest_Distance:
-			Disp_JLI();										//显示距离简写
-			LTR553_Init();									//初始化测距传感器
-			Delay10ms(50);									//延时
-			while( Dis_mode )
-			{
-				uint16 distance_get = LTR553_Disval_back();	//读取当前距离
-				Disp_Text_num(distance_get);				//显示距离
-				Delay10ms(15);								//延时
-				if(  !Port_Test  && !Port_Debug )				//判断是否要退出
-					Dis_mode =0;		
-			}
-			g_Distance = LTR553_Disval_Cail();
-			Clr_Disp();
-			Tone_Init();
-//			Disp_Text_num(g_Distance);
-			
-			Delay10ms(1);
-			//有错直接跳到错误处理状态
-			if(( g_Distance<100 ) || ( g_Distance>1000 ) )
-			{
-				
-				Disp_ErN(9);
-				eBondTestTask = BondTest_Err;
-			}	
-			else
-			{	//Disp_Temp(1,0,uSetFlag.bits.Unit,g_TpStep_Disp);
-				//Disp_Temp(1,1,0,g_Distance);
-				Disp_Code(g_Distance);
-				while(Port_Test);
-				eBondTestTask = BondTest_Store;
-			}
 			break;
 
 		//存储校准值和校验和

@@ -144,6 +144,39 @@ void App_CaliMode(void)
 			}
 			break;
 
+		case Cail_Dis:
+			F_CaliDis_Flag = 1;
+			Disp_JLI();					//显示距离
+			LTR553_Init();
+			Delay10ms(100);
+			Clr_Disp();
+			do
+			{
+				distance_get = LTR553_Disval_back();
+				Disp_Text_num(distance_get);
+				Delay10ms(10);
+			}while( Port_Test );
+			g_Distance = LTR553_Disval_Cail();
+			Clr_Disp();
+			Disp_PAS();
+			Disp_Text_num(g_Distance);	
+			Tone_Init();		
+			LTR553_DisInit();
+			Delay10ms(100);
+			//有错直接跳到错误处理状态
+			if(( g_Distance<50 ) || ( g_Distance>1500 ) )
+			{
+				Clr_Disp();
+				Disp_ErN(9);
+				eCaliTask = Cali_Err;	
+			}	
+			else
+			{
+				eCaliTask = Cali_Store;
+			}
+				
+			break;
+
 		//存储校准值和校验和
 		case Cali_Store:
 			I2C_masterInit();

@@ -83,20 +83,20 @@ void Param_Init(void)
 	I2C_Byte_W(I2C_Add_EarMem, 0x00);		//存耳温记忆总记录数
 	Delay1ms(5);
 
-	I2C_Byte_W(I2C_Add_ForeMem, 0x00);		//存额温记忆总记录数
-	Delay1ms(5);
+	// I2C_Byte_W(I2C_Add_ForeMem, 0x00);		//存额温记忆总记录数
+	// Delay1ms(5);
 
-	I2C_Byte_W(I2C_Add_ObjMem, 0x00);		//存物温记忆总记录数
-	Delay1ms(5);
+	// I2C_Byte_W(I2C_Add_ObjMem, 0x00);		//存物温记忆总记录数
+	// Delay1ms(5);
 
 	I2C_Byte_W(I2C_Add_EarMem + I2C_Add_Offset, 0x00);	//存耳温记忆记录号
 	Delay1ms(5);
 
-	I2C_Byte_W(I2C_Add_ForeMem + I2C_Add_Offset, 0x00);	//存额温记忆记录号
-	Delay1ms(5);
+	// I2C_Byte_W(I2C_Add_ForeMem + I2C_Add_Offset, 0x00);	//存额温记忆记录号
+	// Delay1ms(5);
 
-	I2C_Byte_W(I2C_Add_ObjMem + I2C_Add_Offset, 0x00);	//存物温记忆记录号
-	Delay1ms(5);
+	// I2C_Byte_W(I2C_Add_ObjMem + I2C_Add_Offset, 0x00);	//存物温记忆记录号
+	// Delay1ms(5);
 
 	I2C_Byte_W(I2C_Add_CheckSum, g_CheckSum);		//存校验和(校验和一定识别码之前写入)
 	Delay1ms(5);
@@ -186,10 +186,10 @@ void Param_Check(void)
 	// Delay1ms(5);
 
 	//仅适用于A款程序
-    uStaFlag.bits.ProbeCover = 0;
-    if((I2C_Random_R(I2C_Add_PcStatus) & 0x01) == 0x01)
-   	    uStaFlag.bits.ProbeCover = 1; 		//耳套状态，0无耳套，1有耳套
-	Delay1ms(5);
+    // uStaFlag.bits.ProbeCover = 0;
+    // if((I2C_Random_R(I2C_Add_PcStatus) & 0x01) == 0x01)
+   	//     uStaFlag.bits.ProbeCover = 1; 		//耳套状态，0无耳套，1有耳套
+	// Delay1ms(5);
 
 	uStaFlag.bits.Identify = 0;
 	if( I2C_Random_R(I2C_Add_IdentifyCode) != IdentifyCode )

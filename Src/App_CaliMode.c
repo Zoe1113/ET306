@@ -26,6 +26,11 @@ enum eCaliModeTask
 bit F_CaliMode_KeyPress;	//按键按下标志位
 bit F_CaliDis_Flag=0;		//是否只是距离校准标志。如果是距离校准，标志位置1，保存完成之后不进入生产校验模式
 
+void Cail_Dis_Set(void)
+{
+	eCaliTask = Cail_Dis;
+}
+
 //此流程属于顺序执行的死循环程序，所有主程序所有时间轮询函数失效，请留意！
 void App_CaliMode(void)
 {

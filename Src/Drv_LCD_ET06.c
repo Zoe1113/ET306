@@ -437,6 +437,11 @@ void Disp_All(void)
 	#if !Func_Ble
 		lcd_ble_clr();
 	#endif
+
+	#if !nation
+		lcd_obj_clr();
+	#endif
+
 	lcd_bat_full_clr();
 }
 
@@ -1114,6 +1119,8 @@ void Disp_Dis_err(uint8 num)
 
 	if( eTestmode_num == Insptectmode )		//产测模式下，需要清除小数字
 		 lcd6 = lcd7 = 0;
+
+	Disp_VoiceSign();
 }
 /**************************************************************************
 函数名称：	Disp_Text_num()

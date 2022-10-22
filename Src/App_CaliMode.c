@@ -24,6 +24,7 @@ enum eCaliModeTask
 }eCaliTask;
 
 bit F_CaliMode_KeyPress;	//按键按下标志位
+bit F_CaliDis_Flag=0;		//是否只是距离校准标志。如果是距离校准，标志位置1，保存完成之后不进入生产校验模式
 
 //此流程属于顺序执行的死循环程序，所有主程序所有时间轮询函数失效，请留意！
 void App_CaliMode(void)
@@ -35,6 +36,7 @@ void App_CaliMode(void)
 		//显示Ab后，显示当前环境温度
 		case Cali_Ntc:
 			LED_CloseAll();
+			F_CaliDis_Flag = 0;
 			//关闭时间、关闭闪烁
 			F_DispNtc_Time_Date_En = 0;
 			Disp_Ab();
@@ -63,7 +65,6 @@ void App_CaliMode(void)
 			//有错直接跳到错误处理状态
 			if( uErrFlag.bits.Er2 )
 				eCaliTask = Cali_Err;
-//			eCaliTask = Cail_Dis;
 			break;
 
 		//对空采集基准值
@@ -144,6 +145,7 @@ void App_CaliMode(void)
 			}
 			break;
 
+		//5cm的距离矫正
 		case Cail_Dis:
 			F_CaliDis_Flag = 1;
 			Disp_JLI();					//显示距离
@@ -176,7 +178,7 @@ void App_CaliMode(void)
 			}
 				
 			break;
-
+			
 		//存储校准值和校验和
 		case Cali_Store:
 			I2C_masterInit();
@@ -222,31 +224,36 @@ void App_CaliMode(void)
 			I2C_Disable();
 
 			eCaliTask = Cali_End;	//默认正常退出
-			//判定校验和是否错误，错误则显示Er
-			if( uErrFlag.bits.Er1 )
+			
+			if( F_CaliDis_Flag==0 )				//在校温模式需要检查错误，否则直接退出
 			{
-				Disp_ErN(1);
-				I2C_masterInit();			
-				I2C_Byte_W(I2C_Add_IdentifyCode, 0xFF);		//识别码清除保证可以复位擦除
-				Delay1ms(1);
-				I2C_Disable();
-				eCaliTask = Cali_Err;
+				//判定校验和是否错误，错误则显示Er1
+				if( uErrFlag.bits.Er1 )
+				{
+					Disp_ErN(1);
+					I2C_masterInit();			
+					I2C_Byte_W(I2C_Add_IdentifyCode, 0xFF);		//识别码清除保证可以复位擦除
+					Delay1ms(5);
+					I2C_Disable();
+					eCaliTask = Cali_Err;
+				}
+
+				//判断校准值相对误差是否＜0.2℃
+				if ( S_Adjust() )
+				{
+					Disp_Err();
+					eCaliTask = Cali_Err;
+				}
+
+				//判定是否均为负值
+				if( ( g_Cali41Data > 0x7FFF ) && ( g_Cali37Data > 0x7FFF ) )
+				{
+					Clr_Disp();
+					Disp_ErN(7);
+					eCaliTask = Cali_Err;
+				}
 			}
 
-			//判断校准值相对误差是否＜0.2℃
-			if ( S_Adjust() )
-			{
-				Disp_Err();
-				eCaliTask = Cali_Err;
-			}
-
-			//判定是否均为负值
-			if( ( g_Cali41Data > 0x7FFF ) && ( g_Cali37Data > 0x7FFF ) )
-			{
-				Clr_Disp();
-				Disp_ErN(7);
-				eCaliTask = Cali_Err;
-			}
 			break;
 
 		//校准出错等待关机
@@ -264,7 +271,15 @@ void App_CaliMode(void)
 			eMain_Task = Task_ReadyMode;	//回到ready主任务模式
 			eReadyTask_Sta = Ready_Init;
 			F_Enter_Get_Ntc = 0;
-			eTestmode_num = Insptectmode;	//跳转到生产模式
+			if(F_CaliDis_Flag)
+			{
+				eMain_Task = Task_Sleepmode;
+			}				
+			else
+			{
+				eTestmode_num = Insptectmode;	//跳转到生产模式
+			}
+			F_CaliDis_Flag = 0 ;
 			break;
 
 		default:

@@ -42,6 +42,11 @@ probe move¶îÎÂ¿ÉÄÜ»áÓĞÒ»¶¨Í¶Ëß£¬ÒòÎª×î´óÖµÒÑ¾­³öÀ´ÁË£¬Er3»áµ¼ÖÂÇåÆÁ£¬¶úÎÂ²»»á³öÏ
 ¢Û¡¢¶îÎÂ¿ÉÒÔÔö¼ÓfilterÅĞ¶Ï×éÊıºÜµÍÓĞEr3±¨´í£¨½Ó´¥É¨ÃèµÄ¹ı³ÌÖĞ»áÓĞ0.4¶ÈµÄ±ä»¯Âğ£©£»
 *************************************************/
 
+void App_TestModeInit(void)
+{
+    eTestTask_Sta = Test_Init;
+}
+
 void App_TestingMode(void)
 {
 	switch(eTestTask_Sta)

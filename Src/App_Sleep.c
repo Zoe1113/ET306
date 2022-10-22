@@ -31,6 +31,9 @@ void App_Sleep(void)
 				eTestmode_num = Foreheadmode;
 				CF_Check();
 			}
+
+			// 关闭测距
+			LTR553_DisInit(); 
 			//主要变量初始化（错误清0）
 			uStaFlag.g_StatusFlag = 0;
 			uErrFlag.g_ErrFlag = 0;

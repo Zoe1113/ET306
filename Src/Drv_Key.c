@@ -141,8 +141,8 @@ void App_KeyProcess(void)
 					lcd_badface_clr();
 					lcd_smileface_clr();
 
-					Text_Readyok=1;							//准备进入测量模式
-//					eMain_Task = Task_Testingmode;
+					//准备进入测量模式
+					eReadyTask_Sta = Ready_DistanceCheck;
 				}
 
 			}

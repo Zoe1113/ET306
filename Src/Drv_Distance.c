@@ -118,6 +118,36 @@ Command = 0x03 // Interrupt is Active Low and both ALS and PS can trigger
     Delay50us(10);  
 
 }
+
+/**************************************************************************
+函数名称：	LTR553_DisInit()
+函数功能：	测距传感器关闭并初始化设置
+输入参数：	无
+输出参数：	无
+返回值  ：	无
+占用空间：	TBD
+备    注：	无
+**************************************************************************/
+void LTR553_DisInit(void)
+{
+    I2C_Enable();                           //IIC引脚使能
+    I2C_masterInit();
+    Delay50us(1000);                        //延时，等待稳定
+
+    I2C_DIS_W(0x81,0x00);                
+    Delay50us(1000);
+
+    I2C_DIS_W(0x82,0x7f);
+    Delay50us(1000);
+
+    I2C_DIS_W(0x83,0x1);
+    Delay50us(1000);
+
+    I2C_DIS_W(0x84,0x02);   
+    Delay50us(1000);   
+}
+
+
 /*****************************************************************
 *Module Name: LTR553_Disval_back
 *Module Date: 2020-719

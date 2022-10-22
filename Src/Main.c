@@ -139,35 +139,6 @@ void main(void)
 			//具体按键处理
 			App_KeyProcess();
 
-			#if Distence_En == 1	
-
-				//模式切换,检测是否在可测量距离范围内
-				if(Text_Readyok==1)			//需要进入开始测量的状态
-				{							
-					distance_get = LTR553_Disval_back();		//测量距离
-					if(distance_get>g_Distance)					//判断距离是否大于设定值
-					{
-						Text_Readyok = 0;						//清除测量标志位
-						Disp_Testing();							//显示等待测量的符号
-						eMain_Task = Task_Testingmode;			//进入测量模式	
-						I2C_Disable();							//关闭IIC
-						distance_get = 0;						//强制变量恢复
-					}
-					else
-					{
-						Disp_Dis_err(5); 						//超出范围直接显示ER5
-					}
-				}
-			#else
-				if(Text_Readyok==1)			//需要进入开始测量的状态
-				{
-					Text_Readyok = 0;						//清除测量标志位
-					Disp_Testing();							//显示等待测量的符号
-					eMain_Task = Task_Testingmode;			//进入测量模式	
-				}
-
-			#endif
-
 			//三色背光
 			if( F_LED_Enable )
 				Light_RGB();

@@ -11,7 +11,7 @@ typedef enum
 	Ready_Timeout ,		//5s超时判断
 	Ready_WaitReady ,	//等待就绪处理子任务
 	Ready_ReadyOk ,		//就绪处理子任务
-	Ready_Testing 		//等待测量子任务
+	Ready_DistanceCheck //距离检测子任务
 }eReadyModeTask;
 
 extern eReadyModeTask eReadyTask_Sta;

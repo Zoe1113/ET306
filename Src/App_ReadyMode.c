@@ -44,6 +44,7 @@ void App_ReadyMode(void)
 {
 	switch( eReadyTask_Sta )
 	{
+		static uint8 Far_Count=0;			//距离过远计时
 		//初始化
 		case Ready_Init:
   			Clr_Disp();
@@ -55,7 +56,7 @@ void App_ReadyMode(void)
 			g_50ms_Count = DispTime_Init;	//循环显示时间、日期、ntc计时器赋初值
 			if( eTestmode_num != Insptectmode )
 				F_DispNtc_Time_Date_En = 1;		//使能显示环温、日期、时间
-			
+			Far_Count = 0;
 			#if Func_Ble
 				F_Ble_En = Enable;		//开启蓝牙
 			#endif
@@ -162,9 +163,42 @@ void App_ReadyMode(void)
 			eReadyTask_Sta = Ready_NtcMeas;					//空闲的时候循环采集NTC
 			break;
 
-		//核心采集子任务
-		case Ready_Testing:
-			eReadyTask_Sta = Ready_NtcMeas;
+		//距离检测子任务
+		case Ready_DistanceCheck:
+			App_TestModeInit();								//初始化 防止出现第一次测量数据不对
+			#if Distence_En==1								//带距离功能
+				if(eTestmode_num == Foreheadmode)		
+				{
+					if( LTR553_Disval_back() > g_Distance )	//测量距离
+					{
+						eMain_Task = Task_Testingmode;			//进入测量模式
+						LTR553_DisInit();							//关闭IIC
+						Disp_Unit();
+						Far_Count = 0;
+					}
+					else
+					{
+						if( Far_Count<50 )
+							Far_Count++;
+						else
+						{
+							Disp_ModeSign();
+							Disp_Dis_err(5); 						//超出范围直接显示ER5
+						}
+						lcd_unit_c_clr();
+						lcd_unit_f_clr();				
+					}				
+				}
+				else
+				{
+					eMain_Task = Task_Testingmode;			//进入测量模式
+					Disp_Unit();
+					LTR553_DisInit();							//关闭IIC
+				}	
+			#else				//不带距离功能
+				eMain_Task = Task_Testingmode;			//进入测量模式
+			#endif	
+								 
 			break;
 
 		default:
@@ -182,7 +216,6 @@ void App_ReadyMode(void)
 	if ( F_MemoryMode )
 	{
 		App_Memory();
-		Text_Readyok = 0;	//停止测量
 	}
 	else
 	{

@@ -418,7 +418,7 @@ void Clr_All_Memory(void)
 	Delay1ms(5);
 
 	I2C_Byte_W(I2C_Add_EarMem + I2C_Add_Offset, 0x00);	//´æ¶úÎÂ¼ÇÒä¼ÇÂ¼ºÅ
-	Delay1ms(5)
+	Delay1ms(5);
 	
 	I2C_Disable();
 }

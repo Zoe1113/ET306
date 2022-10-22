@@ -182,6 +182,7 @@ void App_InitMode(void)
 		case Init_End:
 			LTR553_Init();
 			LTR553_Disval_back();
+			LTR553_DisInit();
 			I2C_Disable();
 			HalKey_KeyClr();	//清除所有按键信息
 			eInitTask_Sta = Init_Set;		//任务切换必须将当前任务状态设定为初始状态

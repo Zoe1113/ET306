@@ -12,6 +12,7 @@
 ****************************************************************/
 
 void LTR553_Init(void);
+void LTR553_DisInit(void);
 uint16 LTR553_Disval_back(void);
 uint16 LTR553_Disval_Cail(void);
 

@@ -171,14 +171,16 @@ void App_InitMode(void)
 					eInitTask_Sta = Init_Set;
 					eMain_Task = Task_Setmode;
 				}
-				//判断模式键是否抬起后又长按进入距离校准模式
-				if( uKeyHold.bits.MKeyHold &&  uKeyRelease.bits.MKeyRelease )
-				{
-					Clr_Disp();
-					Disp_JLI();							//清除显示
-					Cail_Dis_Set();
-					eMain_Task = Task_Calimode;
-				}	
+				#if Distence_En
+					//判断模式键是否抬起后又长按进入距离校准模式
+					if( uKeyHold.bits.MKeyHold &&  uKeyRelease.bits.MKeyRelease )
+					{
+						Clr_Disp();
+						Disp_JLI();							//清除显示
+						Cail_Dis_Set();
+						eMain_Task = Task_Calimode;
+					}
+				#endif	
 			}
 			else
 			{

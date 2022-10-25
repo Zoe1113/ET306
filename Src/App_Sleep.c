@@ -208,9 +208,8 @@ void App_Sleep(void)
 							AM5BA_Power_Enable();
 							PlayStatueParam(2 , 0 , 0);
                          	PlayStatueParam(1 , Play_VolumeMax,0);
-							// eAMK_PlayStatus = Play_VolumeMax;
 						#else
-							BZ_Beep50();
+							BZ_Beep125();
 						#endif
 						eSleepTask_Sta = Sleep_false;	//还原当前任务状态
 						eMain_Task = Task_Unitmode;

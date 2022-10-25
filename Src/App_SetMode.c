@@ -62,8 +62,6 @@ void App_SetMode(void)
 				// eAMK_PlayStatus = Play_Di;
 				// App_PlayVoice3();
 			}
-		#else
-			BZ_Beep125();
 		#endif
 
 		if( eMain_Task == Task_Unitmode )

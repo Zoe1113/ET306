@@ -24,7 +24,7 @@
 	#define Adc_PGA_Gain	PGA_x32
 #endif
 /***********************************************/
-#define Soft_Internal_Version 10 //对内程序版本
+#define Soft_Internal_Version 11 //对内程序版本
 #define Soft_External_Version 10 //对外程序版本
 #define Ble_Name 306	//型号名（不可超过4字节）
 #define Func_debug 0 	//1：开启debug测试，0：未开启debug测试

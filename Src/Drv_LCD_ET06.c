@@ -442,7 +442,9 @@ void Disp_All(void)
 		lcd_obj_clr();
 	#endif
 
-	lcd_bat_full_clr();
+	#if Second_LVD != 1
+		lcd_bat_full_clr();
+	#endif
 }
 
 /**************************************************************************

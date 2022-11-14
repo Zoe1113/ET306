@@ -150,6 +150,17 @@ static void Disp_MemNo(void)
 		//显示记忆序号
 		F_DispNtc_Time_Date_En = Disable;
 		Clr_Disp();
+
+		#if Second_LVD == 1
+            /*防止二级电压闪烁*/ 
+			/*如果满电则显示满电符号*/ 
+			if(uStaFlag.bits.MidBat!=1 && uStaFlag.bits.LowBat!=1)
+			{
+				lcd_bat_full_en();
+				lcd_bat_en();
+			}
+        #endif
+		
 		j = i/10;
 		if( j )
 		{

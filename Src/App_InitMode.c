@@ -17,7 +17,6 @@ void App_InitMode(void)
 	{
 		//初始化设置
 		case Init_Set:
-			LVD_Init();		//低电压设置
 			Drv_Adc_Init();	//AD设置
 			Drv_Adc_Channel_Set(ACM_ACM);
 			Delay1ms(5);
@@ -59,7 +58,12 @@ void App_InitMode(void)
 		//全显蜂鸣，并读取参数（实测500ms）
 		case Init_Disp:
 			//低电压检测
-			LVD_Chk();
+			#if Second_LVD == 1
+				LBT_Chk();
+			#else
+				LVD_Init();
+				LVD_Chk();
+			#endif
 			if( uStaFlag.bits.LowBat )
 			{
 				Clr_Disp();
@@ -69,7 +73,6 @@ void App_InitMode(void)
 				#if Have_Voice_Func
 					PlayStatueParam(2 , 0 , 0);
                     PlayStatueParam(1 , Play_Lowbat,0);
-					// eAMK_PlayStatus = Play_Lowbat;
 				#endif
 			}
 			else
@@ -80,7 +83,6 @@ void App_InitMode(void)
 				#if Have_Voice_Func
 					PlayStatueParam(2 , 0 , 0);
 	                PlayStatueParam(1 , Play_Di,0);
-					// eAMK_PlayStatus = Play_Di;
 				#else
 					BZ_Beep125();
 				#endif
@@ -108,8 +110,6 @@ void App_InitMode(void)
 			if( Get_Adc_Avg() )
 			{
 				g_OpDoff = g_AdcSum;
-				// Drv_Adc_Offset_Set( Offset_25 );
-				// eInitTask_Sta = Init_OpOffsetDoff;
 				F_Enter_Get_Ntc = 0;	//使能ntc采集
 				eInitTask_Sta = Init_Ntc;
 			}

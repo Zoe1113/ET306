@@ -177,7 +177,17 @@ void GPIO_PowerDown( void )
 	//0: low level, 1: high level
 	P2 = 0x00;			//0b00000000
 
-	#if Func_Lvd
+	#if Second_LVD == 1
+		//LVD输入上拉高电平,CF/C/F输出不上拉0，CAL/Debug输入上拉高电平,RGB输入上拉高
+		//0: input mode, 1: output mode
+		P5M = 0x06;			//0b00000110
+		//0: LCD functon pin, 1: IO pin
+		P5SEG = 0xFF;		//0b11111111
+		//0: disable pullup, 1: enable pullup, pull resistor = 200k
+		P5UR = 0xF9;		//0b11111001
+		//0: low level, 1: high level
+		P5 = 0xF9;			//0b11111001
+	#else
 		//LVD输入不上拉低电平,CF/C/F输出不上拉0，CAL/Debug输入上拉高电平,RGB输入上拉高
 		//0: input mode, 1: output mode
 		P5M = 0x06;			//0b00000110
@@ -187,17 +197,7 @@ void GPIO_PowerDown( void )
 		P5UR = 0xF8;		//0b11111000
 		//0: low level, 1: high level
 		P5 = 0xF8;			//0b11111000
-	#else
-		//LVD输入上拉低电平,CF/C/F输出不上拉0，CAL/Debug输入上拉高电平,RGB输入上拉高
-		//0: input mode, 1: output mode
-		P5M = 0x06;			//0b00000110
-		//0: LCD functon pin, 1: IO pin
-		P5SEG = 0xFF;		//0b11111111
-		//0: disable pullup, 1: enable pullup, pull resistor = 200k
-		P5UR = 0xF9;		//0b11111001
-		//0: low level, 1: high level
-		P5 = 0xF9;			//0b11111001
-	#endif	
+	#endif
 
 	//0: input mode, 1: output mode
 	P3M = 0x00;			//均为LCD口

@@ -7,6 +7,7 @@
 
 void LVD_Init( void ) ;				//Vdd low-voltage detect initialize
 void LVD_Chk( void ) ;				//low-voltage detect
+void LBT_Chk(void);
 
 #endif
 /*************************************************************************/

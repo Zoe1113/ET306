@@ -30,19 +30,20 @@
 #define Func_debug 0 	//1：开启debug测试，0：未开启debug测试
 
 
-#define Soft_Code 743
+#define Soft_Code 435
 
 //请仔细核对基础特性编码表！！！！！！
 
 //以下为DET-306非接触式额温计
 
-#if Soft_Code == 230
+#if Soft_Code == 230		// 物温+无背光/绿光+测距
 	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0	//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 1			//0：无物温功能，1：有物温功能
 	#define Func_3color	0		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Second_LVD 1		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0    //是否开启语音功能
 	#define Voice_Lang 1		//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
@@ -52,13 +53,14 @@
 #endif
 
 //国外,非接触,1S长按保持,无/单背光,无语音,有物温
-#if Soft_Code == 231
+#if Soft_Code == 231		//
 	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0	//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 1			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Second_LVD 1		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0   //是否开启语音功能
 	#define Voice_Lang 1		//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
@@ -67,13 +69,14 @@
 	#define nation 1     			//1:国外   0：国内
 #endif
 
-#if Soft_Code == 232
+#if Soft_Code == 232		//
 	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0	//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 1			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Second_LVD 1		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 1   //是否开启语音功能
 	#define Voice_Lang 1		//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
@@ -82,13 +85,14 @@
 	#define nation 1     			//1:国外   0：国内
 #endif
 
-#if Soft_Code == 234
+#if Soft_Code == 234		//
 	#define Func_Ble 1	//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0	//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 1			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Second_LVD 1		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0   //是否开启语音功能
 	#define Voice_Lang 1		//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
@@ -97,13 +101,14 @@
 	#define nation 1     			//1:国外   0：国内
 #endif
 
-#if Soft_Code == 435
+#if Soft_Code == 435		//
 	#define Func_Ble 1	//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0	//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 1			//0：无物温功能，1：有物温功能
 	#define Func_3color	0		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Second_LVD 1		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0   //是否开启语音功能
 	#define Voice_Lang 1		//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
@@ -120,6 +125,7 @@
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Second_LVD 0		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0   //是否开启语音功能
 	#define Voice_Lang 0		//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
@@ -135,6 +141,7 @@
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Second_LVD 0		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 1   //是否开启语音功能
 	#define Voice_Lang 0		//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
@@ -151,6 +158,7 @@
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Second_LVD 0		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0   //是否开启语音功能
 	#define Voice_Lang 0		//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
@@ -166,6 +174,7 @@
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Second_LVD 0		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 1   //是否开启语音功能
 	#define Voice_Lang 0		//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
@@ -182,6 +191,7 @@
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
 	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
+	#define Second_LVD 0		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 1   //是否开启语音功能
 	#define Voice_Lang 0		//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
@@ -283,7 +293,7 @@ typedef union
 		unsigned TableNum:1;	//用于表示黑体表格序号标志位，0：表格1，1：表格2；
 		unsigned Identify:1;	//用户表示EEPROM识别码，0：相等，1：不相等
 		unsigned ProbeCover:1;	//用于表示耳套标志位，0：不带耳套，1：带耳套
-		unsigned CAP:1;			//
+		unsigned MidBat:1;		//用于表示一级电压的标志位 0：不低电压，1.低电压
 		unsigned Er7:1;			//用于表示Er7错误标志位(表示校准时37和41校准值均为负数异常)
 		unsigned Er8:1;			//用于表示Er8错误标志位(表示校准时ADC抖动厉害不稳)
 	}bits;

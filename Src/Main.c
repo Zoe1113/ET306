@@ -56,7 +56,6 @@ void main(void)
 
 	GPIO_Init();//IO口设置
 	Lcd_Init();	//Lcd设置
-	LVD_Init();	//低电压设置
 	CF_Check();	//单位状态确认
 
 	//上电进入设置态(ETH/ET05/ET06/ET08/ET09)
@@ -64,7 +63,13 @@ void main(void)
 	eTestmode_num = Foreheadmode;	//默认额温模式
 
 	//低电压检测
-	LVD_Chk();
+	//低电压检测
+	#if Second_LVD == 1
+		LBT_Chk();
+	#else
+		LVD_Init();
+		LVD_Chk();
+	#endif
 	if( uStaFlag.bits.LowBat )
 	{
 		Clr_Disp();
@@ -182,8 +187,10 @@ void main(void)
 			Update_SysTime();
 
 			//开机全显外都可以使能闪烁
-			if( F_DispNtc_Time_Date_En && eMain_Task != Task_BondTestmode && eMain_Task != Task_Sleepmode )
+			if( F_DispNtc_Time_Date_En && eMain_Task != Task_BondTestmode && eMain_Task != Task_Sleepmode && eMain_Task != Task_Calimode)
+			{
 				Disp_Colon();
+			}
 
 			#if Func_Ble
 				//蓝牙超时时间累加
@@ -195,6 +202,37 @@ void main(void)
 				{
 					Ble_Waittostart++;			  	//蓝牙断电时间累加
 				}				
+			#endif
+
+			#if Second_LVD == 1
+				/*低电压显示*/
+				/*初始化时不进行低电压符号操作*/
+				if( eMain_Task == Task_InitMode || eMain_Task == Task_BondTestmode || eMain_Task == Task_Calimode)
+				{
+				}
+				/*设置和关机时不显示低电压符号*/
+				else if( eMain_Task == Task_Setmode || eMain_Task == Task_Sleepmode)
+				{
+					lcd_bat_clr();
+					lcd_bat_full_clr();
+				}
+				else
+				{
+					/*如果电压高于2.7v*/
+					if(uStaFlag.bits.MidBat != 1 && uStaFlag.bits.LowBat != 1 )
+					{
+						/*显示电压符号*/
+						lcd_bat_full_en();
+						lcd_bat_en();
+					}
+					/*如果电压高于2.6v，但是低于2.7v*/
+					else if(uStaFlag.bits.LowBat != 1 && uStaFlag.bits.MidBat == 1)
+					{
+						/*低电压符号闪烁*/
+						lcd_bat_xor();
+						lcd_bat_full_clr();
+					}
+				}
 			#endif
 		}
 

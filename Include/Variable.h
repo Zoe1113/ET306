@@ -30,7 +30,7 @@
 #define Func_debug 0 	//1：开启debug测试，0：未开启debug测试
 
 
-#define Soft_Code 435
+#define Soft_Code 744
 
 //请仔细核对基础特性编码表！！！！！！
 
@@ -42,7 +42,6 @@
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 1			//0：无物温功能，1：有物温功能
 	#define Func_3color	0		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
 	#define Second_LVD 1		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0    //是否开启语音功能
 	#define Voice_Lang 1		//1:英文，0：中文
@@ -59,7 +58,6 @@
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 1			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
 	#define Second_LVD 1		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0   //是否开启语音功能
 	#define Voice_Lang 1		//1:英文，0：中文
@@ -75,7 +73,6 @@
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 1			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
 	#define Second_LVD 1		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 1   //是否开启语音功能
 	#define Voice_Lang 1		//1:英文，0：中文
@@ -91,7 +88,6 @@
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 1			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
 	#define Second_LVD 1		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0   //是否开启语音功能
 	#define Voice_Lang 1		//1:英文，0：中文
@@ -107,7 +103,6 @@
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 1			//0：无物温功能，1：有物温功能
 	#define Func_3color	0		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
 	#define Second_LVD 1		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0   //是否开启语音功能
 	#define Voice_Lang 1		//1:英文，0：中文
@@ -124,7 +119,6 @@
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
 	#define Second_LVD 0		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0   //是否开启语音功能
 	#define Voice_Lang 0		//1:英文，0：中文
@@ -140,7 +134,6 @@
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
 	#define Second_LVD 0		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 1   //是否开启语音功能
 	#define Voice_Lang 0		//1:英文，0：中文
@@ -157,7 +150,6 @@
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
 	#define Second_LVD 0		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 0   //是否开启语音功能
 	#define Voice_Lang 0		//1:英文，0：中文
@@ -173,7 +165,6 @@
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
 	#define Second_LVD 0		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 1   //是否开启语音功能
 	#define Voice_Lang 0		//1:英文，0：中文
@@ -190,7 +181,6 @@
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
 	#define Func_Obj 0			//0：无物温功能，1：有物温功能
 	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Func_Lvd 1	    	//1：external lvd，0：internal lvd
 	#define Second_LVD 0		        //0:一级电压 1：二级电压
 	#define Have_Voice_Func 1   //是否开启语音功能
 	#define Voice_Lang 0		//1:英文，0：中文

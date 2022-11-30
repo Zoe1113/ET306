@@ -30,7 +30,7 @@
 #define Func_debug 0 	//1：开启debug测试，0：未开启debug测试
 
 
-#define Soft_Code 435
+#define Soft_Code 744
 
 //请仔细核对基础特性编码表！！！！！！
 

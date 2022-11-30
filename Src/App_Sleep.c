@@ -234,6 +234,7 @@ void App_Sleep(void)
 		case Sleep_End:
 			eSleepTask_Sta = Sleep_false;
 			eMain_Task = Task_InitMode;
+			eTestmode_num = Foreheadmode;     //开机默认为额温模式
 			HalKey_Set_KeyMode(Func_Long, &sOnKey);		//开机键设为长按
 			HalKey_Set_KeyMode(Func_Short_Long, &sTestKey);	//测量键设为短长按
 			HalKey_Set_KeyMode(Func_Short_Long, &sModeKey);	//模式键为短长按

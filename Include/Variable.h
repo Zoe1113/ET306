@@ -30,7 +30,7 @@
 #define Func_debug 0 	//1：开启debug测试，0：未开启debug测试
 
 
-#define Soft_Code 744
+#define Soft_Code 435
 
 //请仔细核对基础特性编码表！！！！！！
 
@@ -113,7 +113,7 @@
 #endif
 
 /***********************国内程序************************/
-#if Soft_Code == 740	//206
+#if Soft_Code == 300	//206
 	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 1	//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
@@ -128,7 +128,7 @@
 	#define nation 0     			//1:国外   0：国内
 #endif
 
-#if Soft_Code == 741	//206v
+#if Soft_Code == 301	//206v
 	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 1	//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
@@ -144,7 +144,7 @@
 #endif
 
 
-#if Soft_Code == 742	//306
+#if Soft_Code == 302	//306
 	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0	//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
@@ -159,7 +159,7 @@
 	#define nation 0     			//1:国外   0：国内
 #endif
 
-#if Soft_Code == 743	//306v
+#if Soft_Code == 303	//306v
 	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0	//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
@@ -191,7 +191,7 @@
 #endif
 
 
-#define Enable 1
+#define Enable  1
 #define Disable 0
 
 #define Unit_F 		1

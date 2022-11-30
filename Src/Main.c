@@ -211,7 +211,7 @@ void main(void)
 				{
 				}
 				/*设置和关机时不显示低电压符号*/
-				else if( eMain_Task == Task_Setmode || eMain_Task == Task_Sleepmode)
+				else if( eMain_Task == Task_Setmode || eMain_Task == Task_Sleepmode || eMain_Task == Task_Unitmode || eMain_Task == Task_ParamModifymode )
 				{
 					lcd_bat_clr();
 					lcd_bat_full_clr();

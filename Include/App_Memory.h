@@ -15,7 +15,7 @@ extern uint8 g_HourMem;				//用于表示记忆态下显示测量时间小时寄存器
 extern uint8 g_MinuteMem;			//用于表示记忆态下显示测量时间分钟寄存器
 extern uint8 g_DayMem;				//用于表示记忆态下显示测量时间日期寄存器
 extern uint8 g_MonthMem;			//用于表示记忆态下显示测量时间月份寄存器
-extern uint16 g_YearMem;				//用于表示记忆态下显示测量时间年份寄存器
+extern uint16 g_YearMem;			//用于表示记忆态下显示测量时间年份寄存器
 
 void App_Memory(void);
 void Mem_Store(int16 L_Temp);

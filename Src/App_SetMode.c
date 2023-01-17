@@ -72,7 +72,7 @@ void App_SetMode(void)
 			eSetTask = Set_TimeFormate;
 
 		//绑定检测判断，放这里的作用(只允许绑定厂在设置态进入，逼员工必须开机全显后进入)
-		Cal_Inspect_Detect();
+		// Cal_Inspect_Detect();
 	}
 	
 

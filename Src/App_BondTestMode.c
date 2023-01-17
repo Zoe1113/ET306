@@ -252,6 +252,7 @@ void App_BondTestMode(void)
 		//关机，并还原任务状态
 		case BondTest_End:
 			eBondTestTask = BondTest_Init;		//恢复当前任务以便下回从第一个任务开始
+			eSleepTask_Sta = Sleep_false;
 			eMain_Task = Task_Sleepmode;		//进入睡眠模式
 			break;
 

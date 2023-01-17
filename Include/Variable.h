@@ -37,157 +37,166 @@
 //以下为DET-306非接触式额温计
 
 #if Soft_Code == 230		// 物温+无背光/绿光+测距
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
+	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 1			//0：无物温功能，1：有物温功能
-	#define Func_3color	0		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Obj 1					//0：无物温功能，1：有物温功能
+	#define Func_3color	0				//1：开启3色背光，0：无背光或单色背光
 	#define Second_LVD 1		        //0:一级电压 1：二级电压
-	#define Have_Voice_Func 0    //是否开启语音功能
-	#define Voice_Lang 1		//1:英文，0：中文
+	#define Have_Voice_Func 0    		//是否开启语音功能
+	#define Voice_Lang 1				//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
 	#define Distence_En 1     			//1:开启测距功能   0：关闭测距功能
-	#define nation 1     			//1:国外   0：国内
+	#define nation 1     				//1:国外   0：国内
+	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
-//国外,非接触,1S长按保持,无/单背光,无语音,有物温
-#if Soft_Code == 231		//
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
+#if Soft_Code == 231		//国外,非接触,1S长按保持,无/单背光,无语音,有物温
+	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 1			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Obj 1					//0：无物温功能，1：有物温功能
+	#define Func_3color	1				//1：开启3色背光，0：无背光或单色背光
 	#define Second_LVD 1		        //0:一级电压 1：二级电压
-	#define Have_Voice_Func 0   //是否开启语音功能
-	#define Voice_Lang 1		//1:英文，0：中文
+	#define Have_Voice_Func 0   		//是否开启语音功能
+	#define Voice_Lang 1				//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
 	#define Distence_En 1     			//1:开启测距功能   0：关闭测距功能
-	#define nation 1     			//1:国外   0：国内
+	#define nation 1     				//1:国外   0：国内
+	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
-#if Soft_Code == 232		//
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
+#if Soft_Code == 232		//三色背光，英，测距
+	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 1			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Obj 1					//0：无物温功能，1：有物温功能
+	#define Func_3color	1				//1：开启3色背光，0：无背光或单色背光
 	#define Second_LVD 1		        //0:一级电压 1：二级电压
-	#define Have_Voice_Func 1   //是否开启语音功能
-	#define Voice_Lang 1		//1:英文，0：中文
+	#define Have_Voice_Func 1   		//是否开启语音功能
+	#define Voice_Lang 1				//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
 	#define Distence_En 1     			//1:开启测距功能   0：关闭测距功能
-	#define nation 1     			//1:国外   0：国内
+	#define nation 1     				//1:国外   0：国内
+	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
-#if Soft_Code == 234		//
-	#define Func_Ble 1	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
+#if Soft_Code == 234		//三色背光，蓝牙，测距
+	#define Func_Ble 1					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 1			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Obj 1					//0：无物温功能，1：有物温功能
+	#define Func_3color	1				//1：开启3色背光，0：无背光或单色背光
 	#define Second_LVD 1		        //0:一级电压 1：二级电压
-	#define Have_Voice_Func 0   //是否开启语音功能
-	#define Voice_Lang 1		//1:英文，0：中文
+	#define Have_Voice_Func 0   		//是否开启语音功能
+	#define Voice_Lang 1				//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
 	#define Distence_En 1     			//1:开启测距功能   0：关闭测距功能
-	#define nation 1     			//1:国外   0：国内
+	#define nation 1     				//1:国外   0：国内
+	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
-#if Soft_Code == 435		//
-	#define Func_Ble 1	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
+#if Soft_Code == 435		//无背光，蓝牙
+	#define Func_Ble 1					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 1			//0：无物温功能，1：有物温功能
-	#define Func_3color	0		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Obj 1					//0：无物温功能，1：有物温功能
+	#define Func_3color	0				//1：开启3色背光，0：无背光或单色背光
 	#define Second_LVD 1		        //0:一级电压 1：二级电压
-	#define Have_Voice_Func 0   //是否开启语音功能
-	#define Voice_Lang 1		//1:英文，0：中文
+	#define Have_Voice_Func 0   		//是否开启语音功能
+	#define Voice_Lang 1				//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
 	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
-	#define nation 1     			//1:国外   0：国内
+	#define nation 1     				//1:国外   0：国内
+	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
 /***********************国内程序************************/
-#if Soft_Code == 300	//206
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 1	//0表示非接触，1表示接触
+#if Soft_Code == 300		//三色背光，非接触  206
+	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 1			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 0			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Obj 0					//0：无物温功能，1：有物温功能
+	#define Func_3color	1				//1：开启3色背光，0：无背光或单色背光
 	#define Second_LVD 0		        //0:一级电压 1：二级电压
-	#define Have_Voice_Func 0   //是否开启语音功能
-	#define Voice_Lang 0		//1:英文，0：中文
+	#define Have_Voice_Func 0   		//是否开启语音功能
+	#define Voice_Lang 0				//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
 	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
-	#define nation 0     			//1:国外   0：国内
+	#define nation 0     				//1:国外   0：国内
+	#define Electricity_poweroff 0		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
-#if Soft_Code == 301	//206v
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 1	//0表示非接触，1表示接触
+#if Soft_Code == 301		//三色背光，中文，非接触  206v
+	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 1			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 0			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Obj 0					//0：无物温功能，1：有物温功能
+	#define Func_3color	1				//1：开启3色背光，0：无背光或单色背光
 	#define Second_LVD 0		        //0:一级电压 1：二级电压
-	#define Have_Voice_Func 1   //是否开启语音功能
-	#define Voice_Lang 0		//1:英文，0：中文
+	#define Have_Voice_Func 1   		//是否开启语音功能
+	#define Voice_Lang 0				//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
 	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
-	#define nation 0     			//1:国外   0：国内
-#endif
-
-
-#if Soft_Code == 302	//306
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
-	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 0			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Second_LVD 0		        //0:一级电压 1：二级电压
-	#define Have_Voice_Func 0   //是否开启语音功能
-	#define Voice_Lang 0		//1:英文，0：中文
-	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
-	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
-	#define nation 0     			//1:国外   0：国内
-#endif
-
-#if Soft_Code == 303	//306v
-	#define Func_Ble 0	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
-	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 0			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
-	#define Second_LVD 0		        //0:一级电压 1：二级电压
-	#define Have_Voice_Func 1   //是否开启语音功能
-	#define Voice_Lang 0		//1:英文，0：中文
-	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
-	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
-	#define nation 0     			//1:国外   0：国内
+	#define nation 0     				//1:国外   0：国内
+	#define Electricity_poweroff 0		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
 
-#if Soft_Code == 744	//306b
-	#define Func_Ble 1	//蓝牙功能开启（0未开启，1开启）
-	#define Forehead_Contact 0	//0表示非接触，1表示接触
+#if Soft_Code == 302	//三色背光，接触 306
+	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
-	#define Func_Obj 0			//0：无物温功能，1：有物温功能
-	#define Func_3color	1		//1：开启3色背光，0：无背光或单色背光
+	#define Func_Obj 0					//0：无物温功能，1：有物温功能
+	#define Func_3color	1				//1：开启3色背光，0：无背光或单色背光
 	#define Second_LVD 0		        //0:一级电压 1：二级电压
-	#define Have_Voice_Func 1   //是否开启语音功能
-	#define Voice_Lang 0		//1:英文，0：中文
+	#define Have_Voice_Func 0   		//是否开启语音功能
+	#define Voice_Lang 0				//1:英文，0：中文
 	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
-	#define Have_Ntc_Fun 0		//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
+	#define nation 0     				//1:国外   0：国内
+	#define Electricity_poweroff 0		//0:上电不自动关机，并进入设置态； 1.上电自动关机
+#endif
+
+#if Soft_Code == 303	//三色背光，中文，接触 306v
+	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0			//0表示非接触，1表示接触
+	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
+	#define Func_Obj 0					//0：无物温功能，1：有物温功能
+	#define Func_3color	1				//1：开启3色背光，0：无背光或单色背光
+	#define Second_LVD 0		        //0:一级电压 1：二级电压
+	#define Have_Voice_Func 1   		//是否开启语音功能
+	#define Voice_Lang 0				//1:英文，0：中文
+	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
+	#define nation 0     				//1:国外   0：国内
+	#define Electricity_poweroff 0		//0:上电不自动关机，并进入设置态； 1.上电自动关机
+#endif
+
+
+#if Soft_Code == 744	//三色背光，蓝牙，中文，测距，接触 306b
+	#define Func_Ble 1					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0			//0表示非接触，1表示接触
+	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
+	#define Func_Obj 0					//0：无物温功能，1：有物温功能
+	#define Func_3color	1				//1：开启3色背光，0：无背光或单色背光
+	#define Second_LVD 0		        //0:一级电压 1：二级电压
+	#define Have_Voice_Func 1   		//是否开启语音功能
+	#define Voice_Lang 0				//1:英文，0：中文
+	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
 	#define Distence_En 1     			//1:开启测距功能   0：关闭测距功能
-	#define nation 0     			//1:国外   0：国内
+	#define nation 0     				//1:国外   0：国内
+	#define Electricity_poweroff 0		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
 

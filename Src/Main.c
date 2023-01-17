@@ -59,7 +59,13 @@ void main(void)
 	CF_Check();	//单位状态确认
 
 	//上电进入设置态(ETH/ET05/ET06/ET08/ET09)
-	eMain_Task = Task_Setmode;
+	#if Electricity_poweroff = 0
+		eMain_Task = Task_Setmode;
+	#else
+		eMain_Task = Task_Sleepmode;
+		eSleepTask_Sta = Sleep_waitkey;
+	#endif 
+
 	eTestmode_num = Foreheadmode;	//默认额温模式
 
 	//低电压检测
@@ -123,6 +129,9 @@ void main(void)
 	T0Init();	//开启RTC中断
 	FGIE = 1;	//使能总中断等
 	LTR553_Init();
+
+	// 绑定检测，因为修改上电进入模式的原因，移到此处；
+	Cal_Inspect_Detect();
 
 	while(1)
 	{

@@ -85,7 +85,7 @@ void GPIO_Init(void)
 	//0: disable pullup, 1: enable pullup, pull resistor = 200k
 	P0UR = 0x33;		//0b00110011
 	//0: low level, 1: high level
-	P0 = 0x33;			//0b00110011
+	P0 = 0x3F;			//0b00111111
 
 	//BZ不上拉输出0,MISO输入不上拉高电平,MOSI输出不上拉高电平,SCK输出不上拉高电平,TX输入不上拉高电平（防止向BLE供电）,RX输入不上拉,CE输出上拉高电平,BLE_Busy输入不上拉
 	//0: input mode, 1: output mode

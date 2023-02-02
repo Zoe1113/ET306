@@ -242,7 +242,6 @@ void App_Sleep(void)
 				AM5BA_Power_Enable();
 				PlayStatueParam(2 , 0 , 0);
 				PlayStatueParam(1 , Play_VolumeMax,0);
-				// App_PlayVoice3();
 			#endif
 		default:
 			break;

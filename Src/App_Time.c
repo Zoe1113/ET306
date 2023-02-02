@@ -328,7 +328,7 @@ void Update_SysTime(void)
 							g_Month = 1;
 							g_Year ++;
 							if( g_Year > 2099 )
-								g_Year = 2022;
+								g_Year = Default_Year;
 						}
 					}
 				}

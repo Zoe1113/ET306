@@ -158,7 +158,7 @@ void App_SetMode(void)
 			case Set_Year:
 				g_Year ++;
 				if( g_Year > 2099 )
-					g_Year = 2022;
+					g_Year = Default_Year;
 				//判定日是否要更新
 				L_MaxDay = MonthTable[g_Month-1];
 				if( g_Day > L_MaxDay )

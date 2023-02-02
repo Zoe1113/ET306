@@ -44,7 +44,7 @@ void main(void)
 	g_Minute = 0;
 	g_Day = 1;
 	g_Month = 1;
-	g_Year = 2022;
+	g_Year = Default_Year;
 	g_Second = 0;
 	uSetFlag.bits.TimeFormat = TimeFormat_24H;	//默认24小时制
 	uSetFlag.bits.Unit = Unit_C;	//默认C单位
@@ -58,8 +58,8 @@ void main(void)
 	Lcd_Init();	//Lcd设置
 	CF_Check();	//单位状态确认
 
-	//上电进入设置态(ETH/ET05/ET06/ET08/ET09)
-	#if Electricity_poweroff = 0
+	//上电是否进入设置态
+	#if Electricity_poweroff == 0
 		eMain_Task = Task_Setmode;
 	#else
 		eMain_Task = Task_Sleepmode;

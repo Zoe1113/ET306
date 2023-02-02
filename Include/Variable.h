@@ -24,13 +24,13 @@
 	#define Adc_PGA_Gain	PGA_x32
 #endif
 /***********************************************/
-#define Soft_Internal_Version 11 //对内程序版本
-#define Soft_External_Version 10 //对外程序版本
+#define Soft_Internal_Version 12 //对内程序版本
+#define Soft_External_Version 11 //对外程序版本
 #define Ble_Name 306	//型号名（不可超过4字节）
 #define Func_debug 0 	//1：开启debug测试，0：未开启debug测试
 
 
-#define Soft_Code 744
+#define Soft_Code 232
 
 //请仔细核对基础特性编码表！！！！！！
 
@@ -209,6 +209,8 @@
 #define Unit_Change_Dis		1   //1：单位不可切换
 #define TimeFormat_24H	0 	//0：24小时
 #define TimeFormat_12H	1 	//1：12小时
+
+#define Default_Year    2023   //上电默认年份
 
 #define uint8 	 unsigned char
 #define uint16 	 unsigned long

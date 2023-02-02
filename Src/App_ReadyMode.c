@@ -108,7 +108,6 @@ void App_ReadyMode(void)
 							g_DiDo = uErrFlag.g_ErrFlag;
 							PlayStatueParam(2 , 0 , 0);
                             PlayStatueParam(1 , Play_Errmsg,0);
-							// eAMK_PlayStatus = Play_Errmsg;
 						#else
 							BZ_Beep50();
 							BZ_Beep50();

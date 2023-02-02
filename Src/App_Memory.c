@@ -132,10 +132,6 @@ static void Disp_MemNo(void)
 			PlayStatueParam(2 , 0 , 0);
 			PlayStatueParam(1 , Play_Stop,0);
 			PlayStatueParam(1 , Play_NoMem,0);
-			// eAMK_PlayStatus = Play_Stop;
-			// App_PlayVoice3();
-			// Delay1ms(6);
-			// eAMK_PlayStatus = Play_NoMem;
 		#endif
 	}
 	else
@@ -181,11 +177,6 @@ static void Disp_MemNo(void)
 			PlayStatueParam(1 , Play_Stop,0);
 			g_DiDo = i;
 			PlayStatueParam(1 , Play_MemNum,0);
-			// eAMK_PlayStatus = Play_Stop;
-			// App_PlayVoice3();
-			// Delay1ms(6);
-			// g_DiDo = i;
-			// eAMK_PlayStatus = Play_MemNum;
 		#endif
 	}
 }
@@ -262,7 +253,6 @@ static int16 Disp_Mem(void)
 		#if Have_Voice_Func
 			g_DiDo = (uint16)L_Temp;
 			PlayStatueParam(1 , Play_MemTemp,0);
-			// eAMK_PlayStatus = Play_MemTemp;
 		#endif
 
 		//计算下个查询地址

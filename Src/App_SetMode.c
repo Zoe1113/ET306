@@ -56,11 +56,6 @@ void App_SetMode(void)
 				PlayStatueParam(2 , 0 , 0);
 				PlayStatueParam(1 , Play_Stop,0);
 				PlayStatueParam(1 , Play_Di,0);
-				// eAMK_PlayStatus = Play_Stop;
-				// App_PlayVoice3();
-				// Delay10ms(1);
-				// eAMK_PlayStatus = Play_Di;
-				// App_PlayVoice3();
 			}
 		#endif
 
@@ -294,10 +289,6 @@ void App_SetMode(void)
 					AM5BA_Power_Enable();
 					PlayStatueParam(1 , Play_VolumeMax,0);
                     PlayStatueParam(1 , Play_Di,0);
-					// eAMK_PlayStatus = Play_VolumeMax;
-					// App_PlayVoice3();
-					// Delay1ms(6);
-					// eAMK_PlayStatus = Play_Di;
 				}
 				else
 				{

@@ -64,8 +64,6 @@ void App_TestingMode(void)
 			#if Have_Voice_Func
                 PlayStatueParam(2 , 0 , 0); 
                 PlayStatueParam(1 , Play_Stop,0);
-                // eAMK_PlayStatus = Play_Stop;
-                // App_PlayVoice3();
             #endif
 
 			//退出记忆模式，则还原变量
@@ -371,22 +369,18 @@ void App_TestingMode(void)
 				{
 					PlayStatueParam(2 , 0 , 0); 
                     PlayStatueParam(1 , Play_Di,0);
-					// eAMK_PlayStatus = Play_Di;
 				}
 				else if( uErrFlag.g_ErrFlag )
 				{
 					g_DiDo = (uint16)uErrFlag.g_ErrFlag;
 					PlayStatueParam(2 , 0 , 0); 
 					PlayStatueParam(1 , Play_Errmsg,0);
-					// eAMK_PlayStatus = Play_Errmsg;
 				}
 				else
 				{
 					PlayStatueParam(2 , 0 , 0);
 					g_DiDo = g_TpStep_Disp;
 					PlayStatueParam(1 , Play_Temp,0);
-					// g_DiDo = g_TpStep_Disp;
-					// eAMK_PlayStatus = Play_Temp;
 				}
 			#else
 				if( uErrFlag.bits.Hi || uStaFlag.bits.Fever )
@@ -417,12 +411,9 @@ void App_TestingMode(void)
 		case Test_End:
 			eTestTask_Sta = Test_Init;		//当前任务状态初始化
 			eMain_Task = Task_ReadyMode;	//切换到下个任务
-			// eReadyTask_Sta = Ready_NtcMeas;	//下个任务状态初始化
 			F_Enter_Get_Ntc = 0;			//切换到ntc通道
-			// g_5s_Count = CountDown_3s;	//开启5s等待
 			g_3s_Count = CountDown_3s;		//开启背光3s倒计时
 			F_ReadyOk = 0;		//清准备好标志位                     
-			// HalKey_KeyClr();	//清除所有按键信息
 			uKeyRelease.bits.TKeyRelease = 1;	//必须抬起按下才可以触发第二次切换
 
 			//更改为无测量间隔

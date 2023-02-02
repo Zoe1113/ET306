@@ -85,7 +85,6 @@ void App_Sleep(void)
 						{
 							PlayStatueParam(2 , 0 , 0);
 							PlayStatueParam(1 , Play_Di,0);
-							// eAMK_PlayStatus = Play_Di;
 							App_PlayVoice3();
 						}
 					#else

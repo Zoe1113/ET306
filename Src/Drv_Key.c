@@ -188,21 +188,15 @@ void App_KeyProcess(void)
 				F_Disp_Ready = 1;	//置刷新_ _._标志位
 				uErrFlag.g_ErrFlag = 0;	//清除所有错误
 				eReadyTask_Sta = Ready_NtcMeas;
-/*
-	模式新增，按键切换状态的时候增加声音功能
-*/
-			#if Have_Voice_Func
-				// if( !F_FirstBroadcast )
-				// {
-					// F_FirstBroadcast = 1;
-					// eAMK_PlayStatus = Play_Di;
-				// }
-				PlayStatueParam(2 , 0 , 0);
-                PlayStatueParam(1 , Play_Di,0);
-			#else
-				BZ_Beep50();
-				BZ_Beep50();		//蜂鸣2声
-			#endif
+
+				/*模式新增，按键切换状态的时候增加声音功能*/
+				#if Have_Voice_Func
+					PlayStatueParam(2 , 0 , 0);
+					PlayStatueParam(1 , Play_Di,0);
+				#else
+					BZ_Beep50();
+					BZ_Beep50();		//蜂鸣2声
+				#endif
 
 			}
 		}

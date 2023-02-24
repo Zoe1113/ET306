@@ -80,8 +80,11 @@ void main(void)
 	{
 		Clr_Disp();
 		lcd_bat_en();
-		while ( Port_On );
-		eMain_Task = Task_Sleepmode;
+		Auto_TurnOff_Time_Sel();	//关机时间选择
+		eMain_Task = Task_InitMode;
+		eInitTask_Sta = Init_Err;
+
+		eSleepTask_Sta = Sleep_false;
 	}
 	//EEPROM参数校验(如果校验和识别码都错则初始化数据，如果仅校验和错误则报错)
 	Param_Check();

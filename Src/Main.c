@@ -80,7 +80,6 @@ void main(void)
 	{
 		Clr_Disp();
 		lcd_bat_en();
-		Auto_TurnOff_Time_Sel();	//关机时间选择
 		eMain_Task = Task_InitMode;
 		eInitTask_Sta = Init_Err;
 
@@ -132,6 +131,13 @@ void main(void)
 	T0Init();	//开启RTC中断
 	FGIE = 1;	//使能总中断等
 	LTR553_Init();
+
+	// 重新设置关机时间
+	Auto_TurnOff_Time_Sel();	//关机时间选择
+	// 初始化按键信息
+	HalKey_Set_KeyMode(Func_Long, &sOnKey);		//开机键设为长按
+	HalKey_Set_KeyMode(Func_Short_Long, &sTestKey);	//测量键设为短长按
+	HalKey_Set_KeyMode(Func_Short_Long, &sModeKey);	//模式键为短长按
 
 	// 绑定检测，因为修改上电进入模式的原因，移到此处；
 	Cal_Inspect_Detect();

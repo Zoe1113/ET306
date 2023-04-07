@@ -86,9 +86,14 @@ void App_BondTestMode(void)
 			{
 				//绑定厂检测
 				if ( g_NtcCount < 0x2793  &&  g_NtcCount > 0x268D )
-					Disp_DebugPASn(2);
+				{
+					Disp_Code(Soft_Code);
+					Disp_Version(Soft_Internal_Version);
+				}
 				else
+				{
 					Disp_ErN(2);
+				}
 
 				//将无法测试的IO口全部放这里测试（IO口配置要正确），显示内容与绑定文件统一
 				if( !Port_CF && !Port_Change_CF && !Port_Mode )
@@ -104,60 +109,33 @@ void App_BondTestMode(void)
 				//产线检测
 				NtcTable_Check();
 				if( uErrFlag.bits.Er2 )
+				{
 					Disp_ErN(2);
+				}
 				else
-					Disp_DebugPASn(2);		//可以考虑直接显示温度
+				{
+					Disp_Code(Soft_Code);
+					Disp_Version(Soft_Internal_Version);
+				}
 			}
+
 			#if Func_3color
 				LED_Yellow_Dis();
 				LED_Red_En();
 			#endif
+
 			Drv_PGA_Init(Adc_PGA_Gain);
 			Drv_Adc_Channel_Set(AI3_AI4);		//切换到Tp采集
 			while( !Get_Adc_Avg());
 			g_TpCount = g_AdcSum;
 			Delay10ms(50);
-			while( Port_Test );
-			eBondTestTask = BondTest_Tp;
-			break;
 
-		//进行Tp测试显示相应画面
-		case BondTest_Tp:
-			Clr_Disp();
-			LED_CloseAll();
-			//需要一个热源进行判定，但不可以超过150度以排除断线的Adc count
-			if( g_TpCount > 0x014C && g_TpCount < 4000 )
-			{
-				Disp_DebugPASn(1);
-			}
-			else
-			{
-				Disp_ErN(1);
-				Clr_ModeSign();
-			}
-			Delay10ms(50);
-			while( Port_Test );
-			eBondTestTask = BondTest_Version;
-			break;
-
-		//显示程序编码和版本
-		case BondTest_Version:
-			Clr_Disp();
-			Disp_Code(Soft_Code);
-			Disp_Version(Soft_Internal_Version);
-			Delay10ms(50);
-			while( Port_Test );
-			eBondTestTask = BondTest_Sensor;
-			break;
-
-		//显示传感器名称
-		case BondTest_Sensor:
-			Disp_Sensor_Name();
-			Delay10ms(50);
 			while( Port_Test )
 			{
+				// 设定绑定厂无法进入
 				if( !Port_Cal )
 				{
+					Clr_Disp();
 					//显示传感器参数循环显示
 					Disp_Temp(0,1,0,g_AdcDoff);
 					Delay10ms(100);
@@ -171,83 +149,156 @@ void App_BondTestMode(void)
 					Delay10ms(100);
 					Disp_Temp(0,1,0,g_Cali41Data);
 					Delay10ms(100);
-					Disp_Temp(0,1,0,g_Distance);
-					Delay10ms(100);					
-					Disp_Sensor_Name();
-					Delay10ms(100);		
+					//产线检测
+					NtcTable_Check();
+
+					Clr_Disp();
+					if( uErrFlag.bits.Er2 )
+					{
+						Disp_ErN(2);
+					}
+					else
+					{
+						Disp_Code(Soft_Code);
+						Disp_Version(Soft_Internal_Version);
+					}
+					lcd_voice_clr();
+					lcd_voice_volumn_clr();
+
+					Delay10ms(50);
 				}
 			}
-				eBondTestTask = BondTest_Store;
 
+			eBondTestTask = BondTest_Tp;
 			break;
 
-		//存储校准值和校验和
-		case BondTest_Store:
-			I2C_masterInit();
-			g_CheckSum = 0x00;
-
-			g_CheckSum += g_Cali25TP >> 8;
-			I2C_Byte_W(I2C_Add_Cali25TP, g_Cali25TP >> 8);
-			Delay1ms(5);
-
-			g_CheckSum += g_Cali25TP ;
-			I2C_Byte_W(I2C_Add_Cali25TP + 1, g_Cali25TP);
-			Delay1ms(5);
-
-			g_CheckSum += g_Cali37Data >> 8;
-			I2C_Byte_W(I2C_Add_Cali37TP, g_Cali37Data >> 8);
-			Delay1ms(5);
-
-			g_CheckSum += g_Cali37Data;
-			I2C_Byte_W(I2C_Add_Cali37TP + 1, g_Cali37Data);
-			Delay1ms(5);
-
-			g_CheckSum +=g_Cali41Data >> 8;
-			I2C_Byte_W(I2C_Add_Cali41TP, g_Cali41Data >> 8);
-			Delay1ms(5);
-
-			g_CheckSum += g_Cali41Data;
-			I2C_Byte_W(I2C_Add_Cali41TP + 1, g_Cali41Data);
-			Delay1ms(5);
-
-			g_CheckSum +=g_Distance >> 8;
-			I2C_Byte_W(Distance_5cm, g_Distance >> 8);
-			Delay1ms(5);
-			g_CheckSum += g_Distance;
-			I2C_Byte_W(Distance_5cm + 1, g_Distance);
-			Delay1ms(5);
-
-
-			I2C_Byte_W(I2C_Add_CheckSum, g_CheckSum);
-			Delay1ms(5);
-
-			//检查校验和是否正确，如果错误显示Er
-			Param_Check();
-			I2C_Disable();
-
-			
-			//判定校验和是否错误，错误则显示Er
-			if( uErrFlag.bits.Er1 )
+		//进行Tp测试显示相应画面
+		case BondTest_Tp:
+			Clr_Disp();
+			LED_CloseAll();
+			//需要一个热源进行判定，但不可以超过150度以排除断线的Adc count
+			if( g_TpCount > 0x014C && g_TpCount < 4000 )
 			{
-				Disp_ErN(1);
-				I2C_masterInit();			
-				I2C_Byte_W(I2C_Add_IdentifyCode, 0xFF);		//识别码清除保证可以复位擦除
-				Delay1ms(1);
-				I2C_Disable();
-				eBondTestTask = BondTest_Err;
+				Disp_Sensor_Name();
 			}
 			else
-				eBondTestTask = BondTest_End;	//默认正常退出
+			{
+				Disp_ErN(1);
+				Clr_ModeSign();
+			}
+			Delay10ms(100);
+			// 让他自动跳转到关机休眠
+			eBondTestTask = BondTest_End;
 			break;
 
+		// //显示程序编码和版本
+		// case BondTest_Version:
+		// 	Clr_Disp();
+		// 	Disp_Code(Soft_Code);
+		// 	Disp_Version(Soft_Internal_Version);
+		// 	Delay10ms(50);
+		// 	while( Port_Test );
+		// 	eBondTestTask = BondTest_Sensor;
+		// 	break;
+
+		// //显示传感器名称
+		// case BondTest_Sensor:
+		// 	Disp_Sensor_Name();
+		// 	Delay10ms(50);
+		// 	while( Port_Test )
+		// 	{
+		// 		if( !Port_Cal )
+		// 		{
+		// 			//显示传感器参数循环显示
+		// 			Disp_Temp(0,1,0,g_AdcDoff);
+		// 			Delay10ms(100);
+		// 			Disp_Temp(0,1,0,g_OpDoff);
+		// 			Delay10ms(100);
+		// 			// Disp_Temp(0,1,0,g_OpOffsetDoff);
+		// 			// Delay10ms(100);
+		// 			Disp_Temp(0,1,0,g_Cali25TP);
+		// 			Delay10ms(100);
+		// 			Disp_Temp(0,1,0,g_Cali37Data);
+		// 			Delay10ms(100);
+		// 			Disp_Temp(0,1,0,g_Cali41Data);
+		// 			Delay10ms(100);
+		// 			Disp_Temp(0,1,0,g_Distance);
+		// 			Delay10ms(100);					
+		// 			Disp_Sensor_Name();
+		// 			Delay10ms(100);		
+		// 		}
+		// 	}
+		// 		eBondTestTask = BondTest_Store;
+
+		// 	break;
+
+		//存储校准值和校验和
+		// case BondTest_Store:
+		// 	I2C_masterInit();
+		// 	g_CheckSum = 0x00;
+
+		// 	g_CheckSum += g_Cali25TP >> 8;
+		// 	I2C_Byte_W(I2C_Add_Cali25TP, g_Cali25TP >> 8);
+		// 	Delay1ms(5);
+
+		// 	g_CheckSum += g_Cali25TP ;
+		// 	I2C_Byte_W(I2C_Add_Cali25TP + 1, g_Cali25TP);
+		// 	Delay1ms(5);
+
+		// 	g_CheckSum += g_Cali37Data >> 8;
+		// 	I2C_Byte_W(I2C_Add_Cali37TP, g_Cali37Data >> 8);
+		// 	Delay1ms(5);
+
+		// 	g_CheckSum += g_Cali37Data;
+		// 	I2C_Byte_W(I2C_Add_Cali37TP + 1, g_Cali37Data);
+		// 	Delay1ms(5);
+
+		// 	g_CheckSum +=g_Cali41Data >> 8;
+		// 	I2C_Byte_W(I2C_Add_Cali41TP, g_Cali41Data >> 8);
+		// 	Delay1ms(5);
+
+		// 	g_CheckSum += g_Cali41Data;
+		// 	I2C_Byte_W(I2C_Add_Cali41TP + 1, g_Cali41Data);
+		// 	Delay1ms(5);
+
+		// 	g_CheckSum +=g_Distance >> 8;
+		// 	I2C_Byte_W(Distance_5cm, g_Distance >> 8);
+		// 	Delay1ms(5);
+		// 	g_CheckSum += g_Distance;
+		// 	I2C_Byte_W(Distance_5cm + 1, g_Distance);
+		// 	Delay1ms(5);
+
+
+		// 	I2C_Byte_W(I2C_Add_CheckSum, g_CheckSum);
+		// 	Delay1ms(5);
+
+		// 	//检查校验和是否正确，如果错误显示Er
+		// 	Param_Check();
+		// 	I2C_Disable();
+
+			
+		// 	//判定校验和是否错误，错误则显示Er
+		// 	if( uErrFlag.bits.Er1 )
+		// 	{
+		// 		Disp_ErN(1);
+		// 		I2C_masterInit();			
+		// 		I2C_Byte_W(I2C_Add_IdentifyCode, 0xFF);		//识别码清除保证可以复位擦除
+		// 		Delay1ms(1);
+		// 		I2C_Disable();
+		// 		eBondTestTask = BondTest_Err;
+		// 	}
+		// 	else
+		// 		eBondTestTask = BondTest_End;	//默认正常退出
+		// 	break;
+
 		//校准出错等待关机
-		case  BondTest_Err:
-			Delay10ms(100);
-			lcd_colon_clr();
-			//Auto_TurnOff_Time_Sel();
-			LED_Green_En();
-			while(1);
-			break;
+		// case  BondTest_Err:
+		// 	Delay10ms(100);
+		// 	lcd_colon_clr();
+		// 	//Auto_TurnOff_Time_Sel();
+		// 	LED_Green_En();
+		// 	while(1);
+		// 	break;
 
 		//关机，并还原任务状态
 		case BondTest_End:

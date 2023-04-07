@@ -330,7 +330,7 @@ void App_TestingMode(void)
 					Body_MeasureRange_Check();
 					g_TpStep_Disp = CToF(g_TpStep);
 					g_TpStep_Disp = Temp_Resolution_Adjust(g_TpStep_Disp);
-					LED_Green_En();
+					Fever_alarm(g_TpStep_Disp);
 					break;
 				case Insptectmode:
 					Obj_MeasureRange_Check();

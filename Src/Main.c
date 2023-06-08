@@ -130,7 +130,7 @@ void main(void)
 	TC1Init();	//TC1设置（10ms）
 	T0Init();	//开启RTC中断
 	FGIE = 1;	//使能总中断等
-	LTR553_Init();
+	// LTR553_Init();
 
 	// 重新设置关机时间
 	Auto_TurnOff_Time_Sel();	//关机时间选择

@@ -27,7 +27,7 @@ const int16 g_Table41C = 0x080B;			//41℃校准理论值
 const uint16 g_NtcTableDown1 = 0x4D97;		//10℃NTC表格值
 const uint16 g_NtcTableUp1 = 0x14CF;		//40℃NTC表格值
 #else										//国内为16-35℃
-const uint16 g_NtcTableDown1 = 0x3A97;		//16℃NTC表格值 
+const uint16 g_NtcTableDown1 = 0x3D5C;		//16℃NTC表格值 
 const uint16 g_NtcTableUp1 = 0x1980;		//35℃NTC表格值 
 #endif
 const uint16 g_NtcTableDown2 = 0x7E7B;		//0℃NTC表格值

@@ -141,8 +141,6 @@ void App_BondTestMode(void)
 					Delay10ms(100);
 					Disp_Temp(0,1,0,g_OpDoff);
 					Delay10ms(100);
-					// Disp_Temp(0,1,0,g_OpOffsetDoff);
-					// Delay10ms(100);
 					Disp_Temp(0,1,0,g_Cali25TP);
 					Delay10ms(100);
 					Disp_Temp(0,1,0,g_Cali37Data);
@@ -180,13 +178,15 @@ void App_BondTestMode(void)
 			if( g_TpCount > 0x014C && g_TpCount < 4000 )
 			{
 				Disp_Sensor_Name();
+				Delay10ms(100);
 			}
 			else
 			{
 				Disp_ErN(1);
 				Clr_ModeSign();
+				Delay10ms(100);
+				while( Port_Test );
 			}
-			Delay10ms(100);
 			// 让他自动跳转到关机休眠
 			eBondTestTask = BondTest_End;
 			break;

@@ -268,7 +268,7 @@ void App_TestingMode(void)
 					Obj_MeasureRange_Check();
 					if( uKeyPress.bits.TKeyPress && !uErrFlag.bits.Hi )
 					{
-						g_TpStep = g_TpStep_max;
+						// g_TpStep = g_TpStep_max;
 						Obj_MeasureRange_Check();
 						if( uErrFlag.bits.Lo )
 						{
@@ -276,7 +276,7 @@ void App_TestingMode(void)
 						}
 						else
 						{
-							g_TpStep_Disp = CToF(g_TpStep_max);
+							g_TpStep_Disp = CToF(g_TpStep);
 							g_TpStep_Disp = Temp_Resolution_Adjust(g_TpStep_Disp);
 							Disp_Temp(1,0,uSetFlag.bits.Unit,g_TpStep_Disp);	//显示温度
 						}
@@ -285,7 +285,7 @@ void App_TestingMode(void)
 					else
 					{
 						F_First_Enter_ForeheadTp = 0;	//清0保证下次可以采集
-						g_TpStep = g_TpStep_max;
+						// g_TpStep = g_TpStep_max;
 						Obj_MeasureRange_Check();
 						g_TpStep_Disp = CToF(g_TpStep);
 						g_TpStep_Disp = Temp_Resolution_Adjust(g_TpStep_Disp);

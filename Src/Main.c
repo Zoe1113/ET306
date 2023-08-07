@@ -49,9 +49,7 @@ void main(void)
 	uSetFlag.bits.TimeFormat = TimeFormat_24H;	//默认24小时制
 	uSetFlag.bits.Unit = Unit_C;	//默认C单位
 	uSetFlag.bits.Unit_Change = Unit_Change_En;	//默认单位可切换
-	#if Have_Voice_Func
-		uSetFlag.bits.VoiceEnable = Enable;	//默认开启语音
-	#endif
+	uSetFlag.bits.VoiceEnable = Enable;	//默认开启语音
 	uSetFlag.bits.BleEnable = Enable;
 
 	GPIO_Init();//IO口设置

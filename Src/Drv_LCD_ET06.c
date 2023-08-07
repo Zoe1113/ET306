@@ -427,9 +427,11 @@ void Disp_All(void)
 	{
 		Disp_Unit();
 	}
-	#if !Have_Voice_Func
-		lcd_voice_clr();
-		lcd_voice_volumn_clr();
+	#if nation
+		#if !Have_Voice_Func
+			lcd_voice_clr();
+			lcd_voice_volumn_clr();
+		#endif
 	#endif
 	#if !Have_Ntc_Fun
 //		lcd_tempsign_clr();
@@ -644,18 +646,18 @@ void Disp_Hi(void)
 **************************************************************************/
 void Disp_Ready(void)
 {
-    // lcd10 = 0x00;
-    // lcd11 = 0x08;
-    // lcd12 = 0x08;
-    // lcd13 = 0x08;
-    // lcd14 = 0x00;
-    // lcd15 = 0x08;
-    lcd10 = 0x02;
-    lcd11 = 0x00;
-    lcd12 = 0x02;
-    lcd13 = 0x00;
-    lcd14 = 0x02;
-    lcd15 = 0x00;
+    lcd10 = 0x00;
+    lcd11 = 0x08;
+    lcd12 = 0x08;
+    lcd13 = 0x08;
+    lcd14 = 0x00;
+    lcd15 = 0x08;
+    // lcd10 = 0x02;
+    // lcd11 = 0x00;
+    // lcd12 = 0x02;
+    // lcd13 = 0x00;
+    // lcd14 = 0x02;
+    // lcd15 = 0x00;
 	lcd9 = 0x00;	//模式标志全部清除
 	Disp_VoiceSign();
 	lcd_smileface_clr();	//清哭笑脸（从测试态退出）
@@ -676,7 +678,7 @@ void Disp_VoiceSign(void)
 {
 	lcd_voice_clr();
 	lcd_voice_volumn_clr();
-	#if Have_Voice_Func
+	#if Have_Voice_Func || !nation
 		lcd_voice_en();
 		if( uSetFlag.bits.VoiceEnable )
 			lcd_voice_volumn_en();

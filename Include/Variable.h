@@ -52,7 +52,7 @@
 	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
-#if Soft_Code == 231		//国外,非接触,1S长按保持,无/单背光,无语音,有物温
+#if Soft_Code == 231		//国外,非接触,1S长按保持,无/单背光,无语音,有物温,测距
 	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持

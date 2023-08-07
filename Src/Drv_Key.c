@@ -58,6 +58,7 @@ strKey sOnKey, sTestKey, sSetKey, sModeKey;
 void App_KeyProcess(void)
 {
 	static int8 L_try_Obj_switch = 0;	//模式刚切换完成标志位
+	static int8 Last_Key_State;         //记录上一次的按键状态
 
 	//ready模式使能
 	if( eMain_Task == Task_ReadyMode )
@@ -153,53 +154,143 @@ void App_KeyProcess(void)
 			}
 		}
 
-		#if Func_Obj
-		//按下设置键，耳温、额温互相切换
-		if( (eTestmode_num == Objectmode || eTestmode_num == Foreheadmode) )
-		{
-			if( uKeyHold.bits.MKeyHold && !uKeyRelease.bits.MKeyRelease )
+		#if !nation
+			//没按键则清抬起标志
+			if( !uKeyPress.bits.MKeyPress )				//如果模式按键没按下
 			{
-				Auto_TurnOff_Time_Sel();	//按下关机时间清0
-
-				uKeyHold.bits.MKeyHold = 0;
-				uKeyRelease.bits.MKeyRelease = 1;
-//				Disp_Null();
-				Disp_Testing();
-				lcd_badface_clr();	//清哭脸
-				lcd_smileface_clr();	//显笑脸
-				if( eTestmode_num == Objectmode )
+				if((Last_Key_State == 1))
 				{
-					eTestmode_num = Foreheadmode;
-					lcd_forehead_en();	//清除额温标志
-					lcd_obj_clr();		//清除物温标志					
-				}
-				else
-				{
-					eTestmode_num = Objectmode;
-					lcd_forehead_clr();	//清除额温标志
-					lcd_obj_en();		//清除物温标志					
-				}
-				//切换模式，各标志位初始化
-				F_FirstBroadcast = 0;
-				F_DispNtc_Time_Date_En = 1;		//使能显示环温、日期、时间(记忆序号显示时会禁用)
-				F_Enter_Get_Ntc = 0;	//重新采集ntc
-				F_MemoryMode = 0;	//退出记忆模式（可能）
-				F_ReadyOk = 0;		//置未准备好标志位
-				F_Disp_Ready = 1;	//置刷新_ _._标志位
-				uErrFlag.g_ErrFlag = 0;	//清除所有错误
-				eReadyTask_Sta = Ready_NtcMeas;
+					uSetFlag.bits.VoiceEnable = !uSetFlag.bits.VoiceEnable;
+					Disp_VoiceSign();				
+					uKeyRelease.bits.MKeyRelease = 0;		//清除抬起标志
+					if(uSetFlag.bits.VoiceEnable ==1)  
+					{
+						#if Have_Voice_Func
+							PlayStatueParam(2 , 0 , 0);
+							PlayStatueParam(1 , Play_Stop,0);
+							PlayStatueParam(1 , Play_Di,0);
+						#else
+							BZ_Beep125();
+						#endif
+					}
+					else
+					{
+						#if Have_Voice_Func
+							AM5BA_Send_Cmd(LL_Stop, SS_Stop, Nodata);
+							Delay10ms(1);
+						#endif
+					}
 
-				/*模式新增，按键切换状态的时候增加声音功能*/
-				#if Have_Voice_Func
-					PlayStatueParam(2 , 0 , 0);
-					PlayStatueParam(1 , Play_Di,0);
-				#else
-					BZ_Beep50();
-					BZ_Beep50();		//蜂鸣2声
-				#endif
-
+				}
+				Last_Key_State = 0;
+				uKeyRelease.bits.MKeyRelease = 0;		//清除抬起标志
 			}
-		}
+			else										//如果按键按下了
+			{
+				if( Last_Key_State==0 )
+				{
+					Last_Key_State = 1;
+				}
+
+				// 按道理来说国内的程序是不会有物温的，不过为了降低耦合还是加上吧
+				#if Func_Obj
+					//按下设置键，耳温、额温互相切换
+					if( (eTestmode_num == Objectmode || eTestmode_num == Foreheadmode) )
+					{
+						if( uKeyHold.bits.MKeyHold && !uKeyRelease.bits.MKeyRelease )
+						{
+							Auto_TurnOff_Time_Sel();	//按下关机时间清0
+
+							uKeyHold.bits.MKeyHold = 0;
+							uKeyRelease.bits.MKeyRelease = 1;
+							Disp_Testing();
+							lcd_badface_clr();	//清哭脸
+							lcd_smileface_clr();	//显笑脸
+							if( eTestmode_num == Objectmode )
+							{
+								eTestmode_num = Foreheadmode;
+								lcd_forehead_en();	//清除额温标志
+								lcd_obj_clr();		//清除物温标志					
+							}
+							else
+							{
+								eTestmode_num = Objectmode;
+								lcd_forehead_clr();	//清除额温标志
+								lcd_obj_en();		//清除物温标志					
+							}
+							//切换模式，各标志位初始化
+							F_FirstBroadcast = 0;
+							F_DispNtc_Time_Date_En = 1;		//使能显示环温、日期、时间(记忆序号显示时会禁用)
+							F_Enter_Get_Ntc = 0;	//重新采集ntc
+							F_MemoryMode = 0;	//退出记忆模式（可能）
+							F_ReadyOk = 0;		//置未准备好标志位
+							F_Disp_Ready = 1;	//置刷新_ _._标志位
+							uErrFlag.g_ErrFlag = 0;	//清除所有错误
+							eReadyTask_Sta = Ready_NtcMeas;
+
+							/*模式新增，按键切换状态的时候增加声音功能*/
+							#if Have_Voice_Func
+								PlayStatueParam(2 , 0 , 0);
+								PlayStatueParam(1 , Play_Stop,0);
+								PlayStatueParam(1 , Play_Di,0);
+							#else
+								BZ_Beep50();
+								BZ_Beep50();		//蜂鸣2声
+							#endif
+						}
+					}
+				#endif
+			}
+		#else
+			#if Func_Obj
+				//按下设置键，耳温、额温互相切换
+				if( (eTestmode_num == Objectmode || eTestmode_num == Foreheadmode) )
+				{
+					if( uKeyHold.bits.MKeyHold && !uKeyRelease.bits.MKeyRelease )
+					{
+						Auto_TurnOff_Time_Sel();	//按下关机时间清0
+
+						uKeyHold.bits.MKeyHold = 0;
+						uKeyRelease.bits.MKeyRelease = 1;
+						Disp_Testing();
+						lcd_badface_clr();	//清哭脸
+						lcd_smileface_clr();	//显笑脸
+						if( eTestmode_num == Objectmode )
+						{
+							eTestmode_num = Foreheadmode;
+							lcd_forehead_en();	//清除额温标志
+							lcd_obj_clr();		//清除物温标志					
+						}
+						else
+						{
+							eTestmode_num = Objectmode;
+							lcd_forehead_clr();	//清除额温标志
+							lcd_obj_en();		//清除物温标志					
+						}
+						//切换模式，各标志位初始化
+						F_FirstBroadcast = 0;
+						F_DispNtc_Time_Date_En = 1;		//使能显示环温、日期、时间(记忆序号显示时会禁用)
+						F_Enter_Get_Ntc = 0;	//重新采集ntc
+						F_MemoryMode = 0;	//退出记忆模式（可能）
+						F_ReadyOk = 0;		//置未准备好标志位
+						F_Disp_Ready = 1;	//置刷新_ _._标志位
+						uErrFlag.g_ErrFlag = 0;	//清除所有错误
+						eReadyTask_Sta = Ready_NtcMeas;
+
+						/*模式新增，按键切换状态的时候增加声音功能*/
+						#if Have_Voice_Func
+							PlayStatueParam(2 , 0 , 0);
+							PlayStatueParam(1 , Play_Stop,0);
+							PlayStatueParam(1 , Play_Di,0);
+						#else
+							BZ_Beep50();
+							BZ_Beep50();		//蜂鸣2声
+						#endif
+
+					}
+				}
+			#endif
+
 		#endif
 		
 		//没按键则清抬起标志

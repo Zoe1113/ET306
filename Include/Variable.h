@@ -1,7 +1,6 @@
 #ifndef _Variable_H
 #define _Variable_H
 
-
 /***********************************************/
 //Warning: 更改传感器可能需要同步修改放大倍数
 //Warning: 对于额温计STP9CF55、J11、ZXH、10DF55已大货验证，11DF55未验证，不可选择
@@ -14,6 +13,7 @@
 #define ZXH	2		//放大倍数32倍
 #define STP10DF55 3		//放大倍数64倍
 #define STP11DF55 4		//放大倍数32倍
+#define Eselida 5       //放大倍数64倍
 
 //传感器放大倍数设定
 #if ( (Sensor == STP9CF55) || (Sensor == J11) || (Sensor == STP10DF55) )
@@ -28,7 +28,14 @@
 #define Soft_External_Version 11 //对外程序版本
 #define Ble_Name 306	//型号名（不可超过4字节）
 #define Func_debug 0 	//1：开启debug测试，0：未开启debug测试
-
+#define ET_FT 1 	//0:耳温枪，1:额温枪，2：耳额温             //ET_FT定义为1时，必须再加Distence_En的宏定义
+#define OffsetTable2open 0   //0:关闭第二张黑体表格   1:打开第二张黑体表格   程序空间不够关闭，空间足够必须打开
+#define ParamModif         0  //0:关闭后门调参节约空间   1:打开后门调参   程序空间不够关闭，空间足够必须打开
+#define Forehead_Temple_Offset         0  //额温补偿部位为太阳穴(接触非接触) 
+#define Forehead_Central_Offset         1  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
+#define Ear_Forehead_Temple_Offset         0  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
+#define Ear_Forehead_Central_Offset         1  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
+#define ForeheadOffset         Forehead_Central_Offset   //Forehead_Central_Offset 
 
 #define Soft_Code 744
 

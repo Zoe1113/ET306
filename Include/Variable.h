@@ -332,8 +332,12 @@ typedef enum
 	Task_Unitmode,				//单位切换模式任务
 	Task_Calimode,				//校准模式任务
 	Task_BondTestmode,			//绑定测试模式任务
-	Task_ParamModifymode,		//系数修改模式任务
-	Task_Sleepmode				//睡眠模式任务
+	#if ParamModif
+	Task_ParamModifymode,		//系数修改模式任务                       //不显示
+	#endif
+	Task_Sleepmode,				//睡眠模式任务
+	Task_Errmode,				//睡眠模式任务	
+	Task_Memorymode				//记忆模式   
 }eTask;
 
 extern eTask eMain_Task;

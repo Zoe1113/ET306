@@ -171,7 +171,7 @@ void main(void)
 			}
 
 			//自动关机
-			if (eMain_Task == Task_ReadyMode || eMain_Task == Task_Setmode || eMain_Task == Task_InitMode || eMain_Task == Task_Unitmode ||  eMain_Task == Task_ParamModifymode )
+			if (eMain_Task == Task_ReadyMode || eMain_Task == Task_Setmode || eMain_Task == Task_InitMode || eMain_Task == Task_Unitmode)
 				Auto_TurnOff();
 		}
 
@@ -308,10 +308,12 @@ void main(void)
 					App_BondTestMode();
 					break;
 
+				#if ParamModif
 				//参数调整模式任务
 				case Task_ParamModifymode:
 					App_SetMode();
 					break;
+				#endif
 
 				//关机模式任务
 				case Task_Sleepmode:

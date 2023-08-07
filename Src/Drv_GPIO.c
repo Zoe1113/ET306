@@ -24,8 +24,10 @@ void Cal_Inspect_Detect(void)
 	{
 		if ( eTestmode_num == Insptectmode )
 		{
+			#if ParamModif
 			LED_CloseAll();
 			eMain_Task = Task_ParamModifymode;	//生产模式短路debug口则进入系数调整模式
+			#endif
 		}
 		else
 		{

@@ -60,11 +60,19 @@ void App_SetMode(void)
 		#endif
 
 		if( eMain_Task == Task_Unitmode )
+		{
 			eSetTask = Set_Unit;
+		}
+		#if ParamModif
 		else if( eMain_Task == Task_ParamModifymode )
+		{
 			eSetTask = Set_Emission;
+		}
+		#endif
 		else
+		{
 			eSetTask = Set_TimeFormate;
+		}
 
 		//绑定检测判断，放这里的作用(只允许绑定厂在设置态进入，逼员工必须开机全显后进入)
 		// Cal_Inspect_Detect();
@@ -101,8 +109,10 @@ void App_SetMode(void)
 		}
 		else
 		{
+			#if ParamModif
 			if (eSetTask > Set_TableNum)
 				eSetTask = Set_End;
+			#endif
 		}
 	}
 
@@ -204,7 +214,7 @@ void App_SetMode(void)
 			case Set_Unit:
 				uSetFlag.bits.Unit = ~uSetFlag.bits.Unit;
 				break;
-
+			#if ParamModif
   			//发射率
 			case Set_Emission:
 				// g_Emission ++;
@@ -216,6 +226,7 @@ void App_SetMode(void)
 			case Set_TableNum:
 				uStaFlag.bits.TableNum = ~uStaFlag.bits.TableNum;
 				break;
+			#endif
 
   			//关机
 			default:
@@ -303,6 +314,7 @@ void App_SetMode(void)
 				Disp_Unit();
 				break;
 
+			#if ParamModif
   			//发射率
 			case Set_Emission:
 				Clr_Disp();
@@ -316,6 +328,7 @@ void App_SetMode(void)
 				else
 					Disp_Table1();
 				break;
+			#endif
 
   			//关机保存参数，并还原当前任务变量
 			default:

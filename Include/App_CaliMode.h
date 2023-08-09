@@ -3,7 +3,6 @@
 
 uint8 S_Adjust(void);
 uint8 S_Adc_Stable(void);
-void Cail_Dis_Set(void);
 void App_CaliMode(void);
 
 #endif

@@ -37,5 +37,6 @@
 #include "Drv_GPIO.h"
 #include "Drv_LVD.h"
 #include "Drv_Distance.h"
+#include "App_Discailmode.h"
 
 #endif

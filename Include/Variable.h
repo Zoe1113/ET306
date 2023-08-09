@@ -332,6 +332,7 @@ typedef enum
 	Task_Unitmode,				//单位切换模式任务
 	Task_Calimode,				//校准模式任务
 	Task_BondTestmode,			//绑定测试模式任务
+	Task_Discali,				//距离校准模式任务
 	#if ParamModif
 	Task_ParamModifymode,		//系数修改模式任务                       //不显示
 	#endif

@@ -147,6 +147,10 @@ void main(void)
 		{
 			F_10ms=0;
 			Time_Creat_20ms_50ms();
+			if (eMain_Task == Task_Memorymode ||eMain_Task == Task_ReadyMode)
+			{
+				Cal_Inspect_Detect();	//绑定检测模式、校准模式判断
+			}
 		}
 
 		//20ms任务轮询
@@ -301,6 +305,11 @@ void main(void)
 				//校准模式任务
 				case Task_Calimode:
 					App_CaliMode();
+					break;
+				
+				//校准模式任务
+				case Task_Discali:
+					App_Discali();
 					break;
 
 				//绑定模式任务

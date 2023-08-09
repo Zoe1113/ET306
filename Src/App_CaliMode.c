@@ -24,24 +24,16 @@ enum eCaliModeTask
 }eCaliTask;
 
 bit F_CaliMode_KeyPress;	//按键按下标志位
-bit F_CaliDis_Flag=0;		//是否只是距离校准标志。如果是距离校准，标志位置1，保存完成之后不进入生产校验模式
-
-void Cail_Dis_Set(void)
-{
-	eCaliTask = Cail_Dis;
-}
 
 //此流程属于顺序执行的死循环程序，所有主程序所有时间轮询函数失效，请留意！
 void App_CaliMode(void)
 {
 	int32 L_AirTPCount;
-	uint16 distance_get;
 	switch( eCaliTask )
 	{
 		//显示Ab后，显示当前环境温度
 		case Cali_Ntc:
 			LED_CloseAll();
-			F_CaliDis_Flag = 0;
 			//关闭时间、关闭闪烁
 			F_DispNtc_Time_Date_En = 0;
 			Disp_Ab();
@@ -149,114 +141,36 @@ void App_CaliMode(void)
 				eCaliTask = Cali_Store;
 			}
 			break;
-
-		//5cm的距离矫正
-		case Cail_Dis:
-			F_CaliDis_Flag = 1;
-			Disp_JLI();					//显示距离
-			LTR553_Init();
-			Delay10ms(100);
-			Clr_Disp();
-			do
-			{
-				distance_get = LTR553_Disval_back();
-				Disp_Text_num(distance_get);
-				Delay10ms(10);
-			}while( Port_Test );
-			g_Distance = LTR553_Disval_Cail();
-			Clr_Disp();
-			Disp_PAS();
-			Disp_Text_num(g_Distance);	
-			Tone_Init();		
-			LTR553_DisInit();
-			Delay10ms(100);
-			//有错直接跳到错误处理状态
-			if(( g_Distance<50 ) || ( g_Distance>1800 ) )
-			{
-				Clr_Disp();
-				Disp_ErN(9);
-				eCaliTask = Cali_Err;	
-			}	
-			else
-			{
-				eCaliTask = Cali_Store;
-			}
-				
-			break;
 			
 		//存储校准值和校验和
 		case Cali_Store:
-			I2C_masterInit();
-			g_CheckSum = 0x00;
-
-			g_CheckSum += g_Cali25TP >> 8;
-			I2C_Byte_W(I2C_Add_Cali25TP, g_Cali25TP >> 8);
-			Delay1ms(5);
-
-			g_CheckSum += g_Cali25TP ;
-			I2C_Byte_W(I2C_Add_Cali25TP + 1, g_Cali25TP);
-			Delay1ms(5);
-
-			g_CheckSum += g_Cali37Data >> 8;
-			I2C_Byte_W(I2C_Add_Cali37TP, g_Cali37Data >> 8);
-			Delay1ms(5);
-
-			g_CheckSum += g_Cali37Data;
-			I2C_Byte_W(I2C_Add_Cali37TP + 1, g_Cali37Data);
-			Delay1ms(5);
-
-			g_CheckSum +=g_Cali41Data >> 8;
-			I2C_Byte_W(I2C_Add_Cali41TP, g_Cali41Data >> 8);
-			Delay1ms(5);
-
-			g_CheckSum += g_Cali41Data;
-			I2C_Byte_W(I2C_Add_Cali41TP + 1, g_Cali41Data);
-			Delay1ms(5);
-
-			g_CheckSum +=g_Distance >> 8;
-			I2C_Byte_W(Distance_5cm, g_Distance >> 8);
-			Delay1ms(5);
-			g_CheckSum += g_Distance;
-			I2C_Byte_W(Distance_5cm + 1, g_Distance);
-			Delay1ms(5);
-
-
-			I2C_Byte_W(I2C_Add_CheckSum, g_CheckSum);
-			Delay1ms(5);
-
-			//检查校验和是否正确，如果错误显示Er
-			Param_Check();
-			I2C_Disable();
-
+			Param_Calistore();
 			eCaliTask = Cali_End;	//默认正常退出
 			
-			if( F_CaliDis_Flag==0 )				//在校温模式需要检查错误，否则直接退出
+			//判定校验和是否错误，错误则显示Er1
+			if( uErrFlag.bits.Er5 )
 			{
-				//判定校验和是否错误，错误则显示Er1
-				if( uErrFlag.bits.Er1 )
-				{
-					Disp_ErN(1);
-					I2C_masterInit();			
-					I2C_Byte_W(I2C_Add_IdentifyCode, 0xFF);		//识别码清除保证可以复位擦除
-					Delay1ms(5);
-					I2C_Disable();
-					eCaliTask = Cali_Err;
-				}
+				Disp_ErN(1);
+				I2C_masterInit();			
+				I2C_Byte_W(I2C_Add_IdentifyCode, 0xFF);		//识别码清除保证可以复位擦除
+				Delay1ms(5);
+				I2C_Disable();
+				eCaliTask = Cali_Err;
+			}
 
-				//判断校准值相对误差是否＜0.2℃
-				if ( S_Adjust() )
-				{
-					Disp_Err();
-					eCaliTask = Cali_Err;
-				}
+			//判断校准值相对误差是否＜0.2℃
+			if ( S_Adjust() )
+			{
+				Disp_Err();
+				eCaliTask = Cali_Err;
+			}
 
-				//判定是否均为负值
-				if( ( g_Cali41Data > 0x7FFF ) && ( g_Cali37Data > 0x7FFF ) )
-				{
-					Clr_Disp();
-					Disp_ErN(7);
-					eCaliTask = Cali_Err;
-				}
+			//判定是否均为负值
+			if( ( g_Cali41Data > 0x7FFF ) && ( g_Cali37Data > 0x7FFF ) )
+			{
+				Clr_Disp();
+				Disp_ErN(7);
+				eCaliTask = Cali_Err;
 			}
 
 			break;
@@ -276,15 +190,7 @@ void App_CaliMode(void)
 			eMain_Task = Task_ReadyMode;	//回到ready主任务模式
 			eReadyTask_Sta = Ready_Init;
 			F_Enter_Get_Ntc = 0;
-			if(F_CaliDis_Flag)
-			{
-				eMain_Task = Task_Sleepmode;
-			}				
-			else
-			{
-				eTestmode_num = Insptectmode;	//跳转到生产模式
-			}
-			F_CaliDis_Flag = 0 ;
+			eMain_Task = Task_Sleepmode;
 			break;
 
 		default:

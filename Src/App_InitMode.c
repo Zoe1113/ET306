@@ -177,8 +177,7 @@ void App_InitMode(void)
 					{
 						Clr_Disp();
 						Disp_JLI();							//清除显示
-						Cail_Dis_Set();
-						eMain_Task = Task_Calimode;
+						eMain_Task = Task_Discali;	
 					}
 				#endif	
 			}
@@ -190,14 +189,15 @@ void App_InitMode(void)
 
 		//初始化任务结束，还原当前任务为初始状态
 		case Init_End:
-			LTR553_Init();
-			LTR553_Disval_back();
-			LTR553_DisInit();
-			I2C_Disable();
 			HalKey_KeyClr();	//清除所有按键信息
 			eInitTask_Sta = Init_Set;		//任务切换必须将当前任务状态设定为初始状态
 			eMain_Task = Task_ReadyMode;	//切换到下一个任务
 			eReadyTask_Sta = Ready_Init;
+
+			#if Distence_En==1								//带距离功能
+				LTR553_DisInit();	
+			#endif
+			
 			break;
 
 		//默认保留

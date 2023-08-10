@@ -17,7 +17,6 @@
 5、第3条和第4条均要复位蓝牙让其重启一次；
 ****************************/
 eBleModeTask eBle_Sta;
-
 #if Func_Ble
 
 
@@ -76,6 +75,7 @@ void App_BleMode(void)
 				 lcd_ble_en();
 				g_ble_timeout = 0;
 				g_ble_ack_timeout = 0;
+				if( !Port_Ble_Busy )
 				g_AutoTurnOff_Count = CountDown_1min;   //此处可能为OTA时候造成的断线，然他保持至少一分钟在线的时间完成OTA
 				eBle_Sta = BLE_UpdateTime;
 			}
@@ -133,11 +133,17 @@ void App_BleMode(void)
 				//200ms反复发送直到接收到ack为止
 				if( g_ble_ack_timeout > 6 )
 				{
-					App_UploadData(TxFunc_Temperature);
-					Uart_Send_Wakeup();
-					UART_Send_To_Ble();		//立即发送命令
-					g_ble_ack_timeout = 0;
-					g_ble_timeout = 0;
+					if(App_UploadData(TxFunc_Temperature))
+					{
+						Uart_Send_Wakeup();
+						UART_Send_To_Ble();		//立即发送命令
+						g_ble_ack_timeout = 0;
+						g_ble_timeout = 0;
+					}
+					else
+					{
+						g_ble_ack_timeout = 7;
+					}	
 				}
 			}
 			else
@@ -166,7 +172,6 @@ void App_BleMode(void)
 			Port_Ble_En = Disable;	//蓝牙睡眠重启
 
 			F_Uart_Receive = 0; 	//禁用UART接收
-//			if(Port_Ble_Link)
 			if( Ble_Waittostart>2 )  //等待5S后开始重连,2020-0614修改，因为EN需要持续5s以上低电平才可正常运行
 			{
 				eBle_Sta = Ble_Standby;
@@ -177,6 +182,7 @@ void App_BleMode(void)
 		//ble除能模式
 		case Ble_Disable:
 			Port_Ble_En = 0;		//蓝牙睡眠
+			Port_Power = 1;
 			F_Ble_En = Disable;
 			F_Ble_Blink = Disable;	//关闪烁
 			 lcd_ble_clr();			//清蓝牙符号
@@ -324,26 +330,39 @@ uint8 BleData_Check(void)
 占用空间：	TBD
 备    注：	无
 **************************************************************************/
-void App_UploadData(uint8 L_Upload_func)
+uint8 App_UploadData(uint8 L_Upload_func)
 {
 	switch( L_Upload_func )
 	{
 		case TxFunc_Temperature:
-			App_Upload_Temperature();
 			L_Upload_func = TxFunc_Default;
+			if( App_Upload_Temperature() )
+			{
+				return 1;
+			}
+			else
+			{
+				return 0;
+			}
 			break;
 
 		case TxFunc_DeviceInfo:
 			App_Upload_DeviceInfo();
 			L_Upload_func = TxFunc_Default;
+			return 0;
 			break;
 
 		case TxFunc_TimeUpdate:
 			App_Upload_Time();
+			return 0;
 			break;
 				
 		case TxFunc_Default : 
-		default : break;
+			return 0;
+
+		default : 
+			return 0;
+			break;
 	}
 }
 
@@ -443,36 +462,32 @@ void App_Upload_DeviceInfo(void)
 **************************************************************************/
 uint8 L_MemTotalNo;
 uint8 L_MemNo;
-void App_Upload_Temperature(void)
+uint8 App_Upload_Temperature(void)
 {
-	uint8 i;
-	// uint8 l_readloop;
-	uint8 L_datalenth;
 	uint8 L_MemAdd;
-	uint8 L_Checksum = 0;
-
-
+	static uint8 L_Checksum = 0;
+	static bit F_Ble_FirstEnter = 0;			//蓝牙传输首次进入标志位
+	static uint8 i = 1;
+	static uint8 L_datalenth = Index_data;		//计算数组的数据段标号
 	uint16 L_Temp;
-	g_Ble_TxData[0] = Ble_Header1;	//包头
-	g_Ble_TxData[1] = Ble_Header2;
-	g_Ble_TxData[2] = Ble_Header3;
-	g_Ble_TxData[3] = Ble_Header4;
-	g_Ble_TxData[Index_func] = TxFunc_Temperature;	//功能码
-	L_Checksum += TxFunc_Temperature;
 
-	//计算数组的数据段标号
-	L_datalenth = Index_data;
-
-	//读取总记录号和记忆号的EEPROM存放地址（注意耳温、额温、物温不是每款都有）
-	L_MemAdd = I2C_Add_EarMem;   //记忆混存，直接读取改地址作为开始地址就可 
-	I2C_masterInit();
-	L_MemTotalNo = I2C_Random_R(L_MemAdd);		//读取总记录号
-	L_MemNo = I2C_Random_R(L_MemAdd + I2C_Add_Offset);		//读取记忆号
-	I2C_Disable();
-
-	for ( i = 0; i < L_MemTotalNo; i++ )      //读取总数
+	if(F_Ble_FirstEnter == 0)
 	{
+		//读取总记录号和记忆号的EEPROM存放地址（注意耳温、额温、物温不是每款都有）
+		L_MemAdd = I2C_Add_EarMem;   //记忆混存，直接读取改地址作为开始地址就可 
+		I2C_masterInit();
+		L_MemTotalNo = I2C_Random_R(L_MemAdd);		//读取总记录号
+		L_MemNo = I2C_Random_R(L_MemAdd + I2C_Add_Offset);		//读取记忆号
+		I2C_Disable();
+		F_Ble_FirstEnter = 1;
+	}
+	
+	if ( i <= L_MemTotalNo )      //读取总数
+	{
+		i++;
+
 		L_MemAdd = Mem_EarAdd;
+
 		L_MemAdd += (L_MemNo - 1) * 7;  
 
 		//获取温度
@@ -550,17 +565,34 @@ void App_Upload_Temperature(void)
 				L_MemNo = MemMaxArray;
 			}
 		}
+		return 0;
 	}
-	L_datalenth = L_datalenth + 3;			//加checksum和tail3个字节
-	g_Ble_TxData[Index_lenth] = L_datalenth >> 8;
-	L_Checksum += L_datalenth >> 8;
-	g_Ble_TxData[Index_lenth+1] = L_datalenth;
-	L_Checksum += L_datalenth;
-	L_datalenth = L_datalenth - 3;
-	g_Ble_TxData[L_datalenth++] = L_Checksum;
-	g_Ble_TxData[L_datalenth++] = Ble_End1;
-	g_Ble_TxData[L_datalenth++] = Ble_End2;
+	else
+	{
+		g_Ble_TxData[0] = Ble_Header1;	//包头
+		g_Ble_TxData[1] = Ble_Header2;
+		g_Ble_TxData[2] = Ble_Header3;
+		g_Ble_TxData[3] = Ble_Header4;
+		g_Ble_TxData[Index_func] = TxFunc_Temperature;	//功能码
+		L_Checksum += TxFunc_Temperature;
 
+		L_datalenth = L_datalenth + 3;			//加checksum和tail3个字节
+		g_Ble_TxData[Index_lenth] = L_datalenth >> 8;
+		L_Checksum += L_datalenth >> 8;
+		g_Ble_TxData[Index_lenth+1] = L_datalenth;
+		L_Checksum += L_datalenth;
+		L_datalenth = L_datalenth - 3;
+		g_Ble_TxData[L_datalenth++] = L_Checksum;
+		g_Ble_TxData[L_datalenth++] = Ble_End1;
+		g_Ble_TxData[L_datalenth++] = Ble_End2;
+
+		i = 1;
+		L_datalenth = Index_data;
+		L_Checksum = 0;
+		F_Ble_FirstEnter = 0;
+
+		return 1;
+	}
 }
 
 #endif

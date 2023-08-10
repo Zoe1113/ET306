@@ -121,9 +121,9 @@ uint8 Uart_Receive_Event(void);
 void Uart_Ack_Event(uint8 L_ble_func);
 void UART_Send_To_Ble(void);
 uint8 BleData_Check(void);
-void App_Upload_Temperature(void);
+uint8 App_Upload_Temperature(void);
 void App_Upload_DeviceInfo(void);
 void App_Upload_Time(void);
-void App_UploadData(uint8 L_Upload_func);
+uint8 App_UploadData(uint8 L_Upload_func);
 
 #endif

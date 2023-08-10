@@ -113,6 +113,7 @@ extern uint8 g_ble_ack_timeout;	//蓝牙数据传输超时变量
 extern uint8 g_Ble_RxData[DataLenth];	//蓝牙接收数据缓冲区
 extern uint8 g_Ble_RxData_Buf[DataLenth];	//蓝牙接收数据缓冲区
 extern uint8 g_Ble_TxData[250];		//蓝牙发送数据缓冲区（ET218需要）
+extern uint8 Ble_Waittostart;		//等待重连的延时
 
 //函数声明
 void App_BleMode(void);

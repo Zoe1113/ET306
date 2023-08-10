@@ -87,11 +87,11 @@ void Drv_PGA_Init( eAdcPGAGainSel PGA_Gain )
 占用空间：	TBD
 备    注：	无
 **************************************************************************/
-void Drv_Adc_Offset_Set( eAdcOffsetSel eOffSel )
-{
-	ADCM2 |= eOffSel;		//设置输入电压偏移量
-	Delay50us( 6 ) ;
-}
+// void Drv_Adc_Offset_Set( eAdcOffsetSel eOffSel )
+// {
+// 	ADCM2 |= eOffSel;		//设置输入电压偏移量
+// 	Delay50us( 6 ) ;
+// }
 
 /**************************************************************************
 函数名称：	Get_Adc_SingleRead()
@@ -223,5 +223,43 @@ uint8 Get_Adc_Avg(void)
 	else
 	{
 		return 0;
+	}
+}
+
+/**************************************************************************
+函数名称：	ReadyMode_NtcMeas()
+函数功能：	对NTC/TP进行采集
+输入参数：	N/A
+输出参数：	N/A
+返回值  ：	
+占用空间：	TBD
+备    注：	无
+**************************************************************************/
+void ReadyMode_NtcMeas(void)
+{
+	#if ET_FT != 1
+		// 耳温模式采集TP的值
+		if ((eTestmode_num == Earmode) && (eReadyTask_Sta == Ready_ReadyOk) &&  (eMain_Task != Task_Errmode))
+		{
+			if( Get_Adc_SingleRead() )
+			{
+				g_AdcCount ++;
+				Get_Ear_Tp_Max(g_AdcData);
+			}
+		}
+		else
+	#endif
+	{
+		// 耳温以外的模式实时采集NTC的值
+		if( Get_Ntc_Count() )
+		{
+			Ntc_Caculate();
+			NtcTable_Check();
+			if( eTestmode_num == Insptectmode )
+			{
+				NtcTableWider_Check();
+			}
+			NtcTable_Find();
+		}
 	}
 }

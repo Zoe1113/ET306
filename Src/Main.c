@@ -28,45 +28,16 @@ Security Check Sum: 47422 [0xB93E]
 **************************************************************************/
 #include "Include.h"
 
-uint8 Text_Readyok;			//准备进入测量模式
-extern uint8 Ble_Waittostart;      //等待重连的延时
-uint16 distance_get;
-
 //主程序
 void main(void)
 {
-	//系统时钟设定
- 	OSCM = 0x00;		//开启内置IHRC=8M，外置低速晶振32768，Fcpu=Normal mode
-	Delay50us(100);
-
-	//部分参数设置，如年月日时分秒
-	g_Hour = 0;
-	g_Minute = 0;
-	g_Day = 1;
-	g_Month = 1;
-	g_Year = Default_Year;
-	g_Second = 0;
-	uSetFlag.bits.TimeFormat = TimeFormat_24H;	//默认24小时制
-	uSetFlag.bits.Unit = Unit_C;	//默认C单位
-	uSetFlag.bits.Unit_Change = Unit_Change_En;	//默认单位可切换
-	uSetFlag.bits.VoiceEnable = Enable;	//默认开启语音
-	uSetFlag.bits.BleEnable = Enable;
-
+	SysClk_Init();
 	GPIO_Init();//IO口设置
 	Lcd_Init();	//Lcd设置
 	CF_Check();	//单位状态确认
-
-	//上电是否进入设置态
-	#if Electricity_poweroff == 0
-		eMain_Task = Task_Setmode;
-	#else
-		eMain_Task = Task_Sleepmode;
-		eSleepTask_Sta = Sleep_waitkey;
-	#endif 
-
+	TimeAndMode_Set();
 	eTestmode_num = Foreheadmode;	//默认额温模式
 
-	//低电压检测
 	//低电压检测
 	#if Second_LVD == 1
 		LBT_Chk();
@@ -76,44 +47,28 @@ void main(void)
 	#endif
 	if( uStaFlag.bits.LowBat )
 	{
-		Clr_Disp();
-		lcd_bat_en();
-		eMain_Task = Task_InitMode;
-		eInitTask_Sta = Init_Err;
-
-		eSleepTask_Sta = Sleep_false;
+		eMain_Task = Task_Errmode;
 	}
-	//EEPROM参数校验(如果校验和识别码都错则初始化数据，如果仅校验和错误则报错)
-	Param_Check();
-	if( uErrFlag.bits.Er1 )
+	else
 	{
-		if( uStaFlag.bits.Identify )
-		{
-			Param_Init();
-			Param_Check();
-			if( uErrFlag.bits.Er1 )
-			{
-				Clr_Disp();
-				Disp_ErrMsg();	//显示错误信息(此处设计为如果初始化成功，则不会显示错误信息，如果依然Er1则报错)
-				while ( Port_On );
-				eMain_Task = Task_Sleepmode;
-			}
-		}
-		else
-		{
-			Clr_Disp();
-			Disp_ErrMsg();	//显示错误信息
-			while ( Port_On )
-			{
-				if( !Port_Debug && !Port_Cal )
-				{
-					Param_Init();
-					Disp_PAS();
-				}
-			}
+		//上电是否进入设置态
+		#if Electricity_poweroff == 0
+			eMain_Task = Task_Setmode;
+		#else
 			eMain_Task = Task_Sleepmode;
-		}
+			eSleepTask_Sta = Sleep_true;
+		#endif 
 	}
+	
+	Parm_AutoCheck();
+	// 绑定检测，因为修改上电进入模式的原因，移到此处；
+	Cal_Inspect_Detect();
+	// 重新设置关机时间
+	Auto_TurnOff_Time_Sel();	//关机时间选择
+
+	TC1Init();	//TC1设置（10ms）
+	T0Init();	//开启RTC中断
+	FGIE = 1;	//使能总中断等
 
 	#if Have_Voice_Func
 		#if Voice_Lang
@@ -121,24 +76,8 @@ void main(void)
 		#else
 			g_LLCode = lang_Ch;
 		#endif
+		Port_Power = 1;//上电语音不响，关闭语音供电，防止上电时会响；
 	#endif
-
-	Port_Power = 1;//上电语音不响，关闭语音供电，防止上电时会响；
-
-	TC1Init();	//TC1设置（10ms）
-	T0Init();	//开启RTC中断
-	FGIE = 1;	//使能总中断等
-	// LTR553_Init();
-
-	// 重新设置关机时间
-	Auto_TurnOff_Time_Sel();	//关机时间选择
-	// 初始化按键信息
-	HalKey_Set_KeyMode(Func_Long, &sOnKey);		//开机键设为长按
-	HalKey_Set_KeyMode(Func_Short_Long, &sTestKey);	//测量键设为短长按
-	HalKey_Set_KeyMode(Func_Short_Long, &sModeKey);	//模式键为短长按
-
-	// 绑定检测，因为修改上电进入模式的原因，移到此处；
-	Cal_Inspect_Detect();
 
 	while(1)
 	{
@@ -150,6 +89,7 @@ void main(void)
 			if (eMain_Task == Task_Memorymode ||eMain_Task == Task_ReadyMode)
 			{
 				Cal_Inspect_Detect();	//绑定检测模式、校准模式判断
+				ReadyMode_NtcMeas();	//F_ReadyOk置位则采集NTC
 			}
 		}
 
@@ -231,7 +171,7 @@ void main(void)
 				{
 				}
 				/*设置和关机时不显示低电压符号*/
-				else if( eMain_Task == Task_Setmode || eMain_Task == Task_Sleepmode || eMain_Task == Task_Unitmode || eMain_Task == Task_ParamModifymode )
+				else if( eMain_Task == Task_Setmode || eMain_Task == Task_Sleepmode || eMain_Task == Task_Unitmode  )
 				{
 					lcd_bat_clr();
 					lcd_bat_full_clr();
@@ -329,10 +269,36 @@ void main(void)
 					App_Sleep();
 					break;
 
+				//记忆模式任务
+				case Task_Memorymode:
+					App_Memory();
+					break;
+
+				//错误模式任务
+				case Task_Errmode:
+					App_Err();
+					break;
+
 				//标配保留
 				default:
 					break;
 			}
 		}
 	}
+}
+
+/**************************************************************************
+函数名称：	SysClk_Init()
+函数功能：	系统时钟设置
+输入参数：	无
+输出参数：	无
+返回值  ：	无
+占用空间：	TBD
+备    注：	无
+**************************************************************************/
+void SysClk_Init(void)
+{
+	//系统时钟设定
+	OSCM = 0x00;		//开启内置IHRC=8M，外置低速晶振32768，Fcpu=Normal mode
+	Delay1ms(5);
 }

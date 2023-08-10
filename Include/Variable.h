@@ -37,7 +37,7 @@
 #define Ear_Forehead_Central_Offset         1  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
 #define ForeheadOffset         Forehead_Central_Offset   //Forehead_Central_Offset 
 
-#define Soft_Code 744
+#define Soft_Code 459
 
 //请仔细核对基础特性编码表！！！！！！
 

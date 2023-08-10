@@ -21,8 +21,6 @@ void App_Sleep(void)
 
 			//请养成习惯，还原主任务相关变量
 			//如果进入过检验模式或黑体模式，则需初始化
-
-			Text_Readyok=0;								//关闭测量模式
 			if(eTestmode_num == Insptectmode )			//生产校验模式的退出需要清除记忆
 				Clr_All_Memory();
 

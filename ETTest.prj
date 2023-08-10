@@ -159,7 +159,7 @@ Folder1-Name=Source
 Folder1-Extension=c
 
 [ProjectFile]
-Count=64
+Count=66
 File0=.\Src\App_Param.c
 File1=.\Src\App_Function.c
 File2=.\Src\Drv_ADC.c
@@ -224,6 +224,8 @@ File60=.\Include\Drv_Distance.h
 File61=.\Src\Drv_Distance.c
 File62=.\Src\App_Discailmode.c
 File63=.\Include\App_Discailmode.h
+File64=.\Src\App_ErrMode.c
+File65=.\Include\App_ErrMode.h
 
 [Simulator]
 LCDPanel-ID=LCD Panel

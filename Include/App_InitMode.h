@@ -19,5 +19,6 @@ typedef enum
 extern eInitModeTask eInitTask_Sta;
 
 void App_InitMode(void);
+void TimeAndMode_Set(void);
 
 #endif

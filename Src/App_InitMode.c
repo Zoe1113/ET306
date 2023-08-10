@@ -25,38 +25,10 @@ void App_InitMode(void)
 				Drv_UartTX_Init();
 			#endif
 
-			//默认跳到下个状态
-			eInitTask_Sta = Init_Disp;
-
 			//EEPROM参数校验(如果校验和识别码都错则初始化数据，如果仅校验和错误则报错)
 			//EEPROM参数校验(Er1无法启动语音播报，因为语种可能未读出)
-			Param_Check();
-			if( uErrFlag.bits.Er1 )
-			{
-				if( uStaFlag.bits.Identify )
-				{
-					Param_Init();
-					Param_Check();
-					if( uErrFlag.bits.Er1 )
-					{
-						Clr_Disp();
-						Disp_ErrMsg();	//显示错误信息
-						Auto_TurnOff_Time_Sel();	//关机时间选择
-						eInitTask_Sta = Init_Err;
-					}
-				}
-				else
-				{
-					Clr_Disp();
-					Disp_ErrMsg();	//显示错误信息
-					Auto_TurnOff_Time_Sel();	//关机时间选择
-					eInitTask_Sta = Init_Err;
-				}
-			}
-			break;
+			Parm_AutoCheck();
 
-		//全显蜂鸣，并读取参数（实测500ms）
-		case Init_Disp:
 			//低电压检测
 			#if Second_LVD == 1
 				LBT_Chk();
@@ -66,30 +38,29 @@ void App_InitMode(void)
 			#endif
 			if( uStaFlag.bits.LowBat )
 			{
-				Clr_Disp();
-				Disp_LowBat();	//显示低电压符号
-				Auto_TurnOff_Time_Sel();	//关机时间选择
-				eInitTask_Sta = Init_Err;
-				#if Have_Voice_Func
-					PlayStatueParam(2 , 0 , 0);
-                    PlayStatueParam(1 , Play_Lowbat,0);
-				#endif
+				eMain_Task = Task_Errmode;
 			}
 			else
 			{
-				Disp_All();
-				F_LED_Enable = Enable;	//开启背光
-
-				#if Have_Voice_Func
-					PlayStatueParam(2 , 0 , 0);
-	                PlayStatueParam(1 , Play_Di,0);
-				#else
-					BZ_Beep125();
-				#endif
-
 				//默认跳到下个状态
-				eInitTask_Sta = Init_ADDoff;
+				eInitTask_Sta = Init_Disp;
 			}
+			break;
+
+		//全显蜂鸣，并读取参数（实测500ms）
+		case Init_Disp:
+			Disp_All();
+			F_LED_Enable = Enable;	//开启背光
+
+			#if Have_Voice_Func
+				PlayStatueParam(2 , 0 , 0);
+				PlayStatueParam(1 , Play_Di,0);
+			#else
+				BZ_Beep125();
+			#endif
+
+			//默认跳到下个状态
+			eInitTask_Sta = Init_ADDoff;
 			break;
 
 		//采集Adc的Doff值
@@ -194,7 +165,7 @@ void App_InitMode(void)
 			eMain_Task = Task_ReadyMode;	//切换到下一个任务
 			eReadyTask_Sta = Ready_Init;
 
-			#if Distence_En==1								//带距离功能
+			#if Distence_En								//带距离功能
 				LTR553_DisInit();	
 			#endif
 			
@@ -204,4 +175,21 @@ void App_InitMode(void)
 		default:
 			break;
 	}
+}
+
+//上电的系统时间初始化
+void TimeAndMode_Set(void)
+{
+	//部分参数设置，如年月日时分秒
+	g_Hour = 0;
+	g_Minute = 0;
+	g_Day = 1;
+	g_Month = 1;
+	g_Year = Default_Year;
+	g_Second = 0;
+	uSetFlag.bits.TimeFormat = TimeFormat_24H;	//默认24小时制
+	uSetFlag.bits.Unit = Unit_C;	//默认C单位
+	uSetFlag.bits.Unit_Change = Unit_Change_En;	//默认单位可切换
+	uSetFlag.bits.VoiceEnable = Enable;	//默认开启语音
+	uSetFlag.bits.BleEnable = Enable;
 }

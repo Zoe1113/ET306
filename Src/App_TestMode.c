@@ -417,7 +417,7 @@ void App_TestingMode(void)
 			uKeyRelease.bits.TKeyRelease = 1;	//必须抬起按下才可以触发第二次切换
 
 			//更改为无测量间隔
-			eReadyTask_Sta = Ready_ErrMsg;	//下个任务状态初始化
+			eReadyTask_Sta = Ready_WaitReady;	//下个任务状态初始化
 			break;
 
 		default:

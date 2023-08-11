@@ -11,8 +11,6 @@
 
 eReadyModeTask eReadyTask_Sta;
 
-//bit F_Er1_First = 0;	//首次出现Er1错误
-bit F_Er2_First = 0;	//首次出现Er2错误
 bit F_FirstBroadcast = 0;	//首次开机播报clean语音
 
 /*************** 关于本程序的说明 *******************
@@ -54,89 +52,18 @@ void App_ReadyMode(void)
 			F_ReadyOk = 0;		//置未准备好标志位
 			F_Disp_Ready = 0;	//置不刷新_ _._标志位
 			g_50ms_Count = DispTime_Init;	//循环显示时间、日期、ntc计时器赋初值
+
 			if( eTestmode_num != Insptectmode )
+			{
 				F_DispNtc_Time_Date_En = 1;		//使能显示环温、日期、时间
+			}
+
 			Far_Count = 0;
 			#if Func_Ble
 				F_Ble_En = Enable;		//开启蓝牙
 			#endif
 
-			eReadyTask_Sta = Ready_NtcMeas;
-			break;
-
-		//ntc温度采集状态
-		case Ready_NtcMeas:
-			//计算ntc，保证环温可以显示，256*2=512ms（实测700ms）
-			//这里有个很明显和源程序的区别在于物温、生产、黑体模式，并非一定要等到ntc一组采集结束才继续
-			if( Get_Ntc_Count() )
-			{
-				Ntc_Caculate();
-				NtcTable_Check();
-				if( eTestmode_num == Insptectmode )
-				{
-					NtcTableWider_Check();
-				}
-				NtcTable_Find();
-				eReadyTask_Sta = Ready_ErrMsg;
-			}
-			break;
-
-		//错误处理状态
-		case Ready_ErrMsg:
-
-			if( F_ReadyOk )
-				eReadyTask_Sta = Ready_NtcMeas;
-			else
-				eReadyTask_Sta = Ready_WaitReady;			//默认跳转到下个任务，等待
-
-			//有错则未就绪并退出记忆模式
-			if( uErrFlag.g_ErrFlag )
-			{
-				F_MemoryMode = 0;	//退出记忆模式
-				F_ReadyOk = 0;		//置未准备好标志位
-				Disp_ErrMsg();		//显示错误代码
-				//Er2需恢复才继续
-				if( uErrFlag.bits.Er2 )
-				{
-					eReadyTask_Sta = Ready_NtcMeas;	//ntc错误循环采集Er2
-					F_Disp_Ready = 1;	//便于Er2恢复直接更新显示
-					if( !F_Er2_First )
-					{
-						Auto_TurnOff_Time_Sel();	//关机时间选择
-						F_Er2_First = 1;
-						#if Have_Voice_Func
-							g_DiDo = uErrFlag.g_ErrFlag;
-							PlayStatueParam(2 , 0 , 0);
-                            PlayStatueParam(1 , Play_Errmsg,0);
-						#else
-							BZ_Beep50();
-							BZ_Beep50();
-							BZ_Beep50();
-							BZ_Beep50();
-						#endif
-					}
-				}
-				else
-				{
-					uErrFlag.g_ErrFlag = 0x00;
-				}
-				
-			}
-			else
-			{
-				if(( F_Er2_First==1 )&&( uErrFlag.bits.Er2==0 ))   //ER2出现过错误并且已经恢复
-				{
-					#if Have_Voice_Func
-						PlayStatueParam(2 , 0 , 0);
-                        PlayStatueParam(1 , Play_Di,0);
-						// eAMK_PlayStatus = Play_Di;
-					#else
-						BZ_Beep50();
-						BZ_Beep50();		//蜂鸣2声
-					#endif		
-				}				
-			}
-			
+			eReadyTask_Sta = Ready_WaitReady;
 			break;
 
 		//等待就绪状态更新显示
@@ -144,22 +71,20 @@ void App_ReadyMode(void)
 			//判断是否更新显示
 			if( F_Disp_Ready )
 			{
-				F_Er2_First = 0;
 				Disp_Ready();
+				F_Disp_Ready = 0;							//显示_ _._清0，以便发生错误重新等待5s						//设置自动关机时间
 			}
-			Disp_Unit();		//显示单位
-			if( !F_MemoryMode )								//不在记忆模式
-				Disp_ModeSign();							//显示模式符号
+			Disp_Unit();									//显示单位
+			
+			// if( !F_MemoryMode )								//不在记忆模式
+			// 	Disp_ModeSign();							//显示模式符号
 
-			eReadyTask_Sta = Ready_ReadyOk;		//当准备好，才可以跳到Ready_ReadyOk
+			eReadyTask_Sta = Ready_ReadyOk;					//当准备好，才可以跳到Ready_ReadyOk
 			break;
 
 		//已就绪状态
 		case Ready_ReadyOk:
 			F_ReadyOk = 1;									//置已准备好标志位
-			F_Disp_Ready = 0;								//显示_ _._清0，以便发生错误重新等待5s
-			Auto_TurnOff_Time_Sel();						//设置自动关机时间
-			eReadyTask_Sta = Ready_NtcMeas;					//空闲的时候循环采集NTC
 			break;
 
 		//距离检测子任务
@@ -204,21 +129,9 @@ void App_ReadyMode(void)
 			break;
 	}
 
-	//已准备就绪开始判定
-	if( F_ReadyOk )
+	//有错误跳转到报错模式； 
+	if( uErrFlag.g_ErrFlag )
 	{
-		//绑定检测模式、校准模式判断
-		Cal_Inspect_Detect();
-	}
-
-	//记忆态（该模式和其他模式属于并行关系）
-	if ( F_MemoryMode )
-	{
-		App_Memory();
-	}
-	else
-	{
-		//退出记忆模式，则还原变量
-		F_Mem_FirstEnter = 0;		//首次进入记忆模式标志位
+		eMain_Task = Task_Errmode;
 	}
 }

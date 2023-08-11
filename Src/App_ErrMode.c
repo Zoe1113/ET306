@@ -17,15 +17,21 @@ void App_Err(void)
 {
     switch( eErr_Sta )
     {
+        // 初始化
         case Err_init: 
+            // 默认跳转到ERR_SET;
             eErr_Sta = Err_Set;
             break;
 
+        // 错误处理
         case Err_Set:
+            // 默认跳转带ERR_DISP;
             eErr_Sta = Err_Disp;
+            // 低电量报错
             if( uStaFlag.bits.LowBat )
             {
                 Clr_Disp();
+                // 低电压60s自动关机
                 Auto_TurnOff_Time_Sel();                            
                 if(  uSetFlag.bits.VoiceEnable ==1 )
                 {
@@ -33,13 +39,15 @@ void App_Err(void)
                         PlayStatueParam(2 , 0 , 0);
                         PlayStatueParam(1 , Play_Lowbat,0);	
                     #else
-                            BZ_Beep125();
+                        BZ_Beep125();
                     #endif				
                 }                
             }
 
+            // ER2报错
             if( uErrFlag.bits.Er2 )
-            {                
+            {
+                //ER2 60s自动关机 
                 Auto_TurnOff_Time_Sel();	//关机时间选择
                 F_Enter_Get_Ntc = 0;
 
@@ -59,20 +67,24 @@ void App_Err(void)
             }           
             break;
 
-
+        // 错误显示
         case Err_Disp:
+            // 低电压显示
             if( uStaFlag.bits.LowBat )
             {
                 lcd_bat_en();	//显示低电压符号；
+                // 低电压只能自动关机
                 if ( Port_Test == 0 )
 		        {
 		        	eSleepTask_Sta = Sleep_false;
 		        	eMain_Task = Task_Sleepmode;
+                    // 退出重置
                     eErr_Sta = Err_init;
 		        }
             }
             else
             {
+                // 其他错误显示
                 if( uErrFlag.g_ErrFlag )
                 {
                     Disp_ErrMsg();		//显示错误代码

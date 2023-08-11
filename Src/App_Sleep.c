@@ -35,7 +35,6 @@ void App_Sleep(void)
 			//主要变量初始化（错误清0）
 			uStaFlag.g_StatusFlag = 0;
 			uErrFlag.g_ErrFlag = 0;
-			F_Er2_First = 0;
 
 			//各任务状态初始化
 			eReadyTask_Sta = Ready_Init;

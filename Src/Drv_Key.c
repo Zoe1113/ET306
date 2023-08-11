@@ -61,7 +61,7 @@ void App_KeyProcess(void)
 	static int8 Last_Key_State;         //记录上一次的按键状态
 
 	//ready模式使能
-	if( eMain_Task == Task_ReadyMode )
+	if( (eMain_Task == Task_ReadyMode) ||( eMain_Task == Task_Testingmode )||( eMain_Task == Task_Memorymode ) )
 	{
 		//开机键处于按下状态时各种情形
 		if( uKeyPress.bits.OKeyPress )
@@ -226,7 +226,7 @@ void App_KeyProcess(void)
 							F_ReadyOk = 0;		//置未准备好标志位
 							F_Disp_Ready = 1;	//置刷新_ _._标志位
 							uErrFlag.g_ErrFlag = 0;	//清除所有错误
-							eReadyTask_Sta = Ready_NtcMeas;
+							eReadyTask_Sta = Ready_WaitReady;
 
 							/*模式新增，按键切换状态的时候增加声音功能*/
 							#if Have_Voice_Func
@@ -275,7 +275,7 @@ void App_KeyProcess(void)
 						F_ReadyOk = 0;		//置未准备好标志位
 						F_Disp_Ready = 1;	//置刷新_ _._标志位
 						uErrFlag.g_ErrFlag = 0;	//清除所有错误
-						eReadyTask_Sta = Ready_NtcMeas;
+						eReadyTask_Sta = Ready_WaitReady;
 
 						/*模式新增，按键切换状态的时候增加声音功能*/
 						#if Have_Voice_Func

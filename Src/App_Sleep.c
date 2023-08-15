@@ -49,8 +49,6 @@ void App_Sleep(void)
 				AM5BA_Send_Cmd(LL_Stop, SS_Stop, Nodata);
 			#endif
 
-			//记忆状态初始化
-			F_MemoryMode = 0;
 			F_Mem_FirstEnter = 0;
 			//时间、日期、环温循环清0
 			F_DispNtc_Time_Date_En = 0;

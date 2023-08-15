@@ -48,7 +48,6 @@ uErr uErrFlag;
 
 bit F_ReadyOk;		//0：未准备就绪，1：准备就绪
 bit F_Disp_Ready;	//0：非首次进入，1：首次进入Task_Ready模式任务
-bit F_MemoryMode;	//0:非记忆状态，1：记忆状态
 bit F_DispNtc_Time_Date_En;	//0：不刷新时间、日期、环温，1：刷新时间、日期、环温
 
 #pragma rambank off

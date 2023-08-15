@@ -660,6 +660,7 @@ void Disp_Ready(void)
     // lcd15 = 0x00;
 	lcd9 = 0x00;	//模式标志全部清除
 	Disp_VoiceSign();
+	Disp_ModeSign();
 	lcd_smileface_clr();	//清哭笑脸（从测试态退出）
 	lcd_badface_clr();
     lcd_mem_clr();   //清M标志（从记忆态退出）
@@ -708,17 +709,17 @@ void Disp_Null(void)
 	Disp_VoiceSign();
 }
 
-void Disp_Testing(void)
-{
-    Clr_Disp888();
-    lcd10 = 0x02;
-    lcd11 = 0x00;
-    lcd12 = 0x02;
-    lcd13 = 0x00;
-    lcd14 = 0x02;
-    lcd15 = 0x00;	
-	Disp_VoiceSign();
-}
+// void Disp_Testing(void)
+// {
+//     Clr_Disp888();
+//     lcd10 = 0x02;
+//     lcd11 = 0x00;
+//     lcd12 = 0x02;
+//     lcd13 = 0x00;
+//     lcd14 = 0x02;
+//     lcd15 = 0x00;	
+// 	Disp_VoiceSign();
+// }
 
 /**************************************************************************
 函数名称：	Disp_ErN()

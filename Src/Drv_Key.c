@@ -72,11 +72,10 @@ void App_KeyProcess(void)
 			//长按3s进记忆或关机（Er2错误，禁止进入记忆）
 			if(	uKeyHold.bits.OKeyHold && !uErrFlag.bits.Er2 )
 			{
-				//记忆态长按3s进入关机模式，并清除必要设定
-				if( F_MemoryMode )
+				//记忆模式长按3s进入关机模式，并清除必要设定
+				if( eMain_Task == Task_Memorymode )
 				{
 					F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
-					F_MemoryMode = 0;		//退出记忆模式
 					sOnKey.g_Key_Hold_cnt = 0;	//按键计时清0保证再次长按3s
 					uKeyHold.bits.OKeyHold = 0;
 					eReadyTask_Sta = Ready_Init;
@@ -84,11 +83,12 @@ void App_KeyProcess(void)
 				}
 				else
 				{
+					// 非记忆模式长按3s进入记忆模式
+					eMain_Task = Task_Memorymode;
 					sOnKey.g_Key_Hold_cnt = 0;	//按键计时清0保证再次长按3s
 					uKeyHold.bits.OKeyHold = 0;
 					uKeyPress.bits.TKeyPress = 0;	//防止触发测量（215切换物温是On+Set键，非test键）
 					//切换模式状态标志处理
-					F_MemoryMode = 1;	//置进入记忆模式标志位
 					uErrFlag.g_ErrFlag = 0;		//清错误标志位
 					F_ReadyOk = 1;	//保证不会刷屏和哔哔
 					eReadyTask_Sta = Ready_WaitReady;	//保证能够进行通道切换
@@ -104,7 +104,7 @@ void App_KeyProcess(void)
 				if( !L_try_Obj_switch )
 				{
 					//如果处于准备好阶段且不在记忆模式，按下M键后抬起则关机
-					if( !F_MemoryMode )
+					if( eMain_Task != Task_Memorymode )
 					{
 						uKeyRelease.bits.OKeyRelease = 0;
 						eReadyTask_Sta = Ready_Init;
@@ -123,8 +123,6 @@ void App_KeyProcess(void)
 			{
 				Auto_TurnOff_Time_Sel();	//按下关机时间清0
 
-
-
 				if( F_ReadyOk )
 				{
 					LTR553_Init();
@@ -132,16 +130,16 @@ void App_KeyProcess(void)
 					//关背光
 					LED_CloseAll();
 					//退出记忆模式，则还原变量
-					if( F_MemoryMode )
+					if( eMain_Task == Task_Memorymode )
 					{
-						F_MemoryMode = 0;
 						F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
 						lcd_mem_clr();	//消隐记忆符号
 					}
 					// Clr_ModeSign();
 					lcd_badface_clr();
 					lcd_smileface_clr();
-
+					
+					eMain_Task = Task_ReadyMode;
 					//准备进入测量模式
 					eReadyTask_Sta = Ready_DistanceCheck;
 				}
@@ -203,7 +201,6 @@ void App_KeyProcess(void)
 
 							uKeyHold.bits.MKeyHold = 0;
 							uKeyRelease.bits.MKeyRelease = 1;
-							Disp_Testing();
 							lcd_badface_clr();	//清哭脸
 							lcd_smileface_clr();	//显笑脸
 							if( eTestmode_num == Objectmode )
@@ -222,10 +219,10 @@ void App_KeyProcess(void)
 							F_FirstBroadcast = 0;
 							F_DispNtc_Time_Date_En = 1;		//使能显示环温、日期、时间(记忆序号显示时会禁用)
 							F_Enter_Get_Ntc = 0;	//重新采集ntc
-							F_MemoryMode = 0;	//退出记忆模式（可能）
 							F_ReadyOk = 0;		//置未准备好标志位
 							F_Disp_Ready = 1;	//置刷新_ _._标志位
 							uErrFlag.g_ErrFlag = 0;	//清除所有错误
+							F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
 							eReadyTask_Sta = Ready_WaitReady;
 
 							/*模式新增，按键切换状态的时候增加声音功能*/
@@ -252,7 +249,6 @@ void App_KeyProcess(void)
 
 						uKeyHold.bits.MKeyHold = 0;
 						uKeyRelease.bits.MKeyRelease = 1;
-						Disp_Testing();
 						lcd_badface_clr();	//清哭脸
 						lcd_smileface_clr();	//显笑脸
 						if( eTestmode_num == Objectmode )
@@ -271,7 +267,7 @@ void App_KeyProcess(void)
 						F_FirstBroadcast = 0;
 						F_DispNtc_Time_Date_En = 1;		//使能显示环温、日期、时间(记忆序号显示时会禁用)
 						F_Enter_Get_Ntc = 0;	//重新采集ntc
-						F_MemoryMode = 0;	//退出记忆模式（可能）
+						F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
 						F_ReadyOk = 0;		//置未准备好标志位
 						F_Disp_Ready = 1;	//置刷新_ _._标志位
 						uErrFlag.g_ErrFlag = 0;	//清除所有错误

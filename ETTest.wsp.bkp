@@ -1,11 +1,11 @@
 [General]
 TableSize=-1, -1, -1
-BreakpointCount=1
+BreakpointCount=0
 [Breakpoint_0]
-State=1
+State=0
 LocationType=0
-FileName=.\Src\App_Sleep.c
-FileLine=103
+FileName=.\Src\Main.c
+FileLine=79
 HitCountType=0
 HitThreshold=1
 Visible=1
@@ -15,10 +15,10 @@ IgnoreHitCountToDo=0
 DumpRegisters=
 DumpRamRegions=
 [Breakpoint_1]
-State=0
+State=1
 LocationType=0
-FileName=.\Src\Main.c
-FileLine=80
+FileName=.\Src\App_InitMode.c
+FileLine=56
 HitCountType=0
 HitThreshold=1
 Visible=1

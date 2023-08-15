@@ -76,7 +76,9 @@ void main(void)
 		#else
 			g_LLCode = lang_Ch;
 		#endif
-		Port_Power = 1;//上电语音不响，关闭语音供电，防止上电时会响；
+		#if !nation
+			Port_Power = 1;//上电语音不响，关闭语音供电，防止上电时会响；
+		#endif
 	#endif
 
 	while(1)

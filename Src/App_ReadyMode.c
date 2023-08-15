@@ -75,9 +75,7 @@ void App_ReadyMode(void)
 				F_Disp_Ready = 0;							//显示_ _._清0，以便发生错误重新等待5s						//设置自动关机时间
 			}
 			Disp_Unit();									//显示单位
-			
-			// if( !F_MemoryMode )								//不在记忆模式
-			// 	Disp_ModeSign();							//显示模式符号
+			Disp_ModeSign();							//显示模式符号
 
 			eReadyTask_Sta = Ready_ReadyOk;					//当准备好，才可以跳到Ready_ReadyOk
 			break;

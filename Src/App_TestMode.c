@@ -66,13 +66,7 @@ void App_TestingMode(void)
                 PlayStatueParam(1 , Play_Stop,0);
             #endif
 
-			//退出记忆模式，则还原变量
-			if( F_MemoryMode )
-			{
-				F_MemoryMode = 0;
-				F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
-				lcd_mem_clr();	//消隐记忆符号
-			}
+
 			// Clr_ModeSign();
 			lcd_badface_clr();
 			lcd_smileface_clr();
@@ -418,6 +412,7 @@ void App_TestingMode(void)
 
 			//更改为无测量间隔
 			eReadyTask_Sta = Ready_WaitReady;	//下个任务状态初始化
+			uErrFlag.g_ErrFlag = 0;
 			break;
 
 		default:

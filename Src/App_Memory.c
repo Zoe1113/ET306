@@ -18,8 +18,8 @@
 //变量定义
 volatile bit F_MemNull;		//记忆为空标志位，1：空，0：非空
 volatile bit F_Mem_FirstEnter;	//首次进入记忆模式标志位
-static bit F_MemNo_Disp;	//记忆序号更新标志位
-static bit F_Mem_Disp;		//记忆值更新标志位
+bit F_MemNo_Disp;	//记忆序号更新标志位
+bit F_Mem_Disp;		//记忆值更新标志位
 
 static volatile uint8 g_MemNo;			//记忆地址记录号
 static volatile uint8 g_MemTotalNo;		//记忆总记录号

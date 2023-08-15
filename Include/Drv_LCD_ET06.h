@@ -98,6 +98,7 @@ void Disp_BadFace(void);
 void Disp_SmileFace(void);
 void Disp_ModeSign(void);
 void Clr_ModeSign(void);
+void Disp_ModeSign(void);
 void Disp_VoiceSign(void);
 void Disp_OFF(void);
 void Disp_On(void);
@@ -126,7 +127,7 @@ void Disp_Ntc(uint16 Temp);
 void Disp_Time( bit F_time, bit F_Format, uint8 left, uint8 right);
 void Disp_Year(uint16 L_buf);
 void Clr_SetTime(uint8 L_Blink);
-void Disp_Testing(void);
+// void Disp_Testing(void);
 void Disp_Dis_err(uint8 num);                                   //显示距离错误 0-5
 void Disp_Text_num(uint16  num);                                 //显示一个测试数值
 #endif

@@ -274,7 +274,6 @@
 #define int16 	 long
 #define int32 	 long long
 
-extern bit F_MemoryMode;
 extern bit F_ReadyOk;
 extern bit F_Disp_Ready;
 extern bit F_DispNtc_Time_Date_En;

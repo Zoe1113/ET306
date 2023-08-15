@@ -175,7 +175,7 @@ void Led_CountDown_3s(void)
 /**************************************************************************
 函数名称：	void Disp_Time_Date_Ambient(void)
 函数功能：	循环显示时间、日期、环温
-输入参数：	F_MemoryMode、F_MemNull、时间、日期、环温
+输入参数：	时间、日期、环温
 输出参数：	时间、日期、环温
 返回值  ：	无
 占用空间：	TBD
@@ -186,7 +186,7 @@ void Disp_Time_Date_Ambient(void)
 	g_50ms_Count ++;
 
 	//记忆模式非空时日期/时间循环显示
-	if( F_MemoryMode && !F_MemNull )
+	if( eMain_Task == Task_Memorymode && !F_MemNull && F_Mem_Disp)
 	{
 		F_Colon_Blink = Disable;
 		switch(g_50ms_Count)
@@ -206,7 +206,8 @@ void Disp_Time_Date_Ambient(void)
 	}
 
 	//当测量准备好时，或，当记忆为空时，日期时间循环3s显示
-	if( ( eMain_Task == Task_ReadyMode && F_MemoryMode == 0 ) || ( F_MemoryMode && F_MemNull ) || eMain_Task == Task_Testingmode )
+	if( ( eMain_Task == Task_ReadyMode )|| ( eMain_Task == Task_Testingmode ) || \
+	( eMain_Task == Task_Memorymode && F_MemNull ) || ( eMain_Task == Task_Errmode && uErrFlag.bits.Er2 ))
 	{
 		switch(g_50ms_Count)
 		{

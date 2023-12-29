@@ -12,7 +12,7 @@ typedef enum
 }eTestmode;
 
 extern eTestmode eTestmode_num;
-extern bit F_Disp_Dash;
+
 
 void App_TestingMode(void);
 void App_TestModeInit(void);

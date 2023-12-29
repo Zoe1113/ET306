@@ -159,7 +159,7 @@ Folder1-Name=Source
 Folder1-Extension=c
 
 [ProjectFile]
-Count=66
+Count=64
 File0=.\Src\App_Param.c
 File1=.\Src\App_Function.c
 File2=.\Src\Drv_ADC.c

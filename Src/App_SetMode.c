@@ -23,14 +23,13 @@ bit F_FirstEnter_SetMode;	//首次进入设置态
 
 void App_SetMode(void)
 {
-	uint8 L_MaxDay;
+	static uint8 L_MaxDay;
 	uint8 L_Buf;
 
 	//第一次进入必须刷新，原RatioModify和unit模式合并到设置态
 	//单位切换能否合并关键在于按键的功能是否一样
 	if( !F_FirstEnter_SetMode )
 	{
-		F_DispNtc_Time_Date_En = 0;
 		F_FirstEnter_SetMode = 1;
 		F_UpdateMenu = 1;	//首次需显示
 		g_Blink_count = 0;
@@ -51,7 +50,7 @@ void App_SetMode(void)
 
 		//上电复位由于未使能，故无法播报（设计就是无法播报）
 		#if Have_Voice_Func
-			if( uSetFlag.bits.VoiceEnable )
+			if( uSetFlag.bits.VoiceEnable && eMain_Task != Task_Unitmode)
 			{
 				PlayStatueParam(2 , 0 , 0);
 				PlayStatueParam(1 , Play_Stop,0);
@@ -66,7 +65,10 @@ void App_SetMode(void)
 		#if ParamModif
 		else if( eMain_Task == Task_ParamModifymode )
 		{
-			eSetTask = Set_Emission;
+			#if ET_FT !=1                               //额温，发射率不可调
+                eSetTask = Set_Emission;
+            #endif
+			    eSetTask = Set_TableNum;                //黑体表格
 		}
 		#endif
 		else
@@ -83,7 +85,6 @@ void App_SetMode(void)
 	if( uKeyPress.bits.OKeyPress )
 	{
 		uKeyPress.bits.OKeyPress = 0;
-		Auto_TurnOff_Time_Sel();	//按下关机时间清0
 		F_UpdateMenu = 1;
 		eSetTask ++;
 		Auto_TurnOff_Time_Sel(); //自动关机时间选择
@@ -95,6 +96,15 @@ void App_SetMode(void)
 		}
 		else if (eMain_Task == Task_Setmode)
 		{
+            /*****  判断当前月的最大值  ****/
+			L_MaxDay = MonthTable[g_Month-1];
+			if( g_Month == 2)
+			{
+				if( LeapYear_Judge(g_Year) )
+					L_MaxDay ++;	//闰年2月份加1天
+			}
+			if( g_Day > L_MaxDay )
+				g_Day = L_MaxDay;
 			#if Have_VoiceLang_Change
 				if (eSetTask > Set_VoiceOnOff)	
 					eSetTask = Set_End;
@@ -180,17 +190,23 @@ void App_SetMode(void)
 				g_Month ++;
 				if( g_Month > 12 )
 					g_Month = 1;
-				break;
 
-   			//日
-			case Set_Day:
-				g_Day ++;
-				L_MaxDay = MonthTable[g_Month-1];
+                L_MaxDay = MonthTable[g_Month-1];
 				if( g_Month == 2)
 				{
 					if( LeapYear_Judge(g_Year) )
 						L_MaxDay ++;	//闰年2月份加1天
 				}
+				if( g_Day > L_MaxDay )
+				{
+					g_Day = L_MaxDay;
+					Disp_Time(0,uSetFlag.bits.TimeFormat,g_Month,g_Day);
+				}
+				break;
+
+   			//日
+			case Set_Day:
+				g_Day ++;
 				if( g_Day > L_MaxDay )
 					g_Day = 1;
 				break;
@@ -215,12 +231,14 @@ void App_SetMode(void)
 				uSetFlag.bits.Unit = ~uSetFlag.bits.Unit;
 				break;
 			#if ParamModif
+            #if ET_FT !=1
   			//发射率
 			case Set_Emission:
 				// g_Emission ++;
 				// if( g_Emission > 100 )
 				// 	g_Emission = 96;
 				break;
+            #endif
 
  			//表格选项
 			case Set_TableNum:
@@ -316,10 +334,12 @@ void App_SetMode(void)
 
 			#if ParamModif
   			//发射率
+            #if ET_FT !=1
 			case Set_Emission:
 				Clr_Disp();
 				Disp_Temp(0,0,0, (uint16)100*10);
 				break;
+            #endif
 
  			//表格选项
 			case Set_TableNum:

@@ -55,245 +55,253 @@ strKey sOnKey, sTestKey, sSetKey, sModeKey;
 8、Ready模式检测耳套；ok
 9、长按开机、两次按下测量进入生产态；ok；
 **************************************************************************/
-void App_KeyProcess(void)
+/**************************************************************************
+函数名称：	void App_ReadyModeTKeyProcess(void)
+函数功能：	ReadyMode下的开机和测量
+输入参数：	uKeyPress.bits.TKeyPress、!uKeyRelease.bits.TKeyRelease、
+输出参数：	无
+返回值  ：	无
+占用空间：	TBD
+**************************************************************************/
+void App_ReadyModeTKeyProcess(void)
 {
-	static int8 L_try_Obj_switch = 0;	//模式刚切换完成标志位
-	static int8 Last_Key_State;         //记录上一次的按键状态
-
-	//ready模式使能
-	if( (eMain_Task == Task_ReadyMode) ||( eMain_Task == Task_Testingmode )||( eMain_Task == Task_Memorymode ) )
+	//测量键处理部分
+	if( uKeyPress.bits.TKeyPress && !uKeyRelease.bits.TKeyRelease && eReadyTask_Sta == Ready_ReadyOk)
 	{
-		//开机键处于按下状态时各种情形
-		if( uKeyPress.bits.OKeyPress )
+		Auto_TurnOff_Time_Sel();	//按下关机时间清0
+
+		LTR553_Init();
+		//关背光
+		LED_CloseAll();
+		lcd_badface_clr();
+		lcd_smileface_clr();
+		
+		eMain_Task = Task_ReadyMode;
+		//准备进入测量模式
+		eReadyTask_Sta = Ready_DistanceCheck;
+	}
+
+	if( !uKeyPress.bits.TKeyPress )
+	{
+		uKeyRelease.bits.TKeyRelease = 0;
+	}
+}
+
+/**************************************************************************
+函数名称：	void App_ReadyModeOKeyProcess(void)
+函数功能：	ReadyMode下的关机和进记忆
+输入参数：	uKeyPress.bits.OKeyPress、!uKeyRelease.bits.OKeyRelease、uKeyHold.bits.OKeyHold
+输出参数：	无
+返回值  ：	无
+占用空间：	TBD
+**************************************************************************/
+void App_ReadyModeOKeyProcess(void)
+{
+	if( uKeyPress.bits.OKeyPress )
+	{
+		uKeyRelease.bits.OKeyRelease = 0;
+		//长按3s进记忆或关机（Er2错误，禁止进入记忆）
+		if(	uKeyHold.bits.OKeyHold && !uErrFlag.bits.Er2 )
 		{
-			uKeyRelease.bits.OKeyRelease = 0;
+            Auto_TurnOff_Time_Sel();	//按下关机时间清0
+			// 非记忆模式长按3s进入记忆模式
+			eMain_Task = Task_Memorymode;
+			sOnKey.g_Key_Hold_cnt = 0;	//按键计时清0保证再次长按3s
+			uKeyHold.bits.OKeyHold = 0;
+			uKeyPress.bits.TKeyPress = 0;	//防止触发测量（215切换物温是On+Set键，非test键）
+			//切换模式状态标志处理
+			uErrFlag.g_ErrFlag = 0;		//清错误标志位
+		}
+	}
+	else
+	{
+		//判断开机键按下后是否抬起（3s内非长按抬起关机）
+		if( uKeyRelease.bits.OKeyRelease && !uKeyHold.bits.OKeyHold)
+		{
+			//如果处于准备好阶段且不在记忆模式，按下M键后抬起则关机
+			if( eMain_Task != Task_Memorymode )
+			{
+				uKeyRelease.bits.OKeyRelease = 0;
+				eReadyTask_Sta = Ready_Init;
+				eMain_Task = Task_Sleepmode;
+			}
+		}
+	}
+}
+
+/**************************************************************************
+函数名称：	void App_ReadyModeOKeyProcess(void)
+函数功能：	ReadyMode下的模式切换和声音开关
+输入参数：	uKeyPress.bits.OKeyPress、!uKeyRelease.bits.OKeyRelease、uKeyHold.bits.OKeyHold
+输出参数：	无
+返回值  ：	无
+占用空间：	TBD
+**************************************************************************/
+void App_ReadyModeMKeyProcess(void)
+{
+    if(!uErrFlag.bits.Er2)
+    {
+        #if !nation
+            //没按键则清抬起标志
+            if( uKeyRelease.bits.MKeyRelease)				//如果模式按键没按下
+            {
+                Auto_TurnOff_Time_Sel();	//按下关机时间清0
+                uSetFlag.bits.VoiceEnable = !uSetFlag.bits.VoiceEnable;
+                Disp_VoiceSign();				
+                if(uSetFlag.bits.VoiceEnable ==1)  
+                {
+                    #if Have_Voice_Func
+                        PlayStatueParam(2 , 0 , 0);
+                        PlayStatueParam(1 , Play_Stop,0);
+                        PlayStatueParam(1 , Play_Di,0);
+                    #else
+                        BZ_Beep125();
+                    #endif
+                }
+                else
+                {
+                    #if Have_Voice_Func
+                        AM5BA_Send_Cmd(LL_Stop, SS_Stop, Nodata);
+                        Delay10ms(1);
+                    #endif
+                }
+                uKeyRelease.bits.MKeyRelease = 0;		//清除抬起标志
+            }
+        #endif
+
+        #if Func_Obj
+            //按下设置键，耳温、额温互相切换
+            if( (eTestmode_num == Objectmode || eTestmode_num == Foreheadmode) )
+            {
+                if( uKeyHold.bits.MKeyHold && !uKeyRelease.bits.MKeyRelease )
+                {
+                    Auto_TurnOff_Time_Sel();	//按下关机时间清0
+
+                    uKeyHold.bits.MKeyHold = 0;
+                    uKeyRelease.bits.MKeyRelease = 1;
+                    lcd_badface_clr();	//清哭脸
+                    lcd_smileface_clr();	//显笑脸
+                    if( eTestmode_num == Objectmode )
+                    {
+                        eTestmode_num = Foreheadmode;
+                        lcd_forehead_en();	//清除额温标志
+                        lcd_obj_clr();		//清除物温标志					
+                    }
+                    else
+                    {
+                        eTestmode_num = Objectmode;
+                        lcd_forehead_clr();	//清除额温标志
+                        lcd_obj_en();		//清除物温标志					
+                    }
+                    //切换模式，各标志位初始化
+                    Adc_Channel_Init(TPTONTC);		//重新采集ntc
+                    F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
+                    uErrFlag.g_ErrFlag = 0;	//清除所有错误
+                    eReadyTask_Sta = Ready_Refresh;
+
+                    /*模式新增，按键切换状态的时候增加声音功能*/
+                    #if Have_Voice_Func
+                        PlayStatueParam(2 , 0 , 0);
+                        PlayStatueParam(1 , Play_Stop,0);
+                        PlayStatueParam(1 , Play_Di,0);
+                    #else
+                        BZ_Beep50();
+                        BZ_Beep50();		//蜂鸣2声
+                    #endif
+
+                }
+            }
+        #endif
+    }
+
+	//没按键则清抬起标志
+	if( !uKeyPress.bits.MKeyPress )
+	{
+		uKeyRelease.bits.MKeyRelease = 0;
+	}
+}
+
+
+void App_MemoryModeOKeyProcess(void)
+{
+	//开机键处于按下状态时各种情形
+	if( uKeyPress.bits.OKeyPress )
+	{
+		uKeyRelease.bits.OKeyRelease = 0;
+		//长按3s进记忆或关机（Er2错误，禁止进入记忆）
+		if(	uKeyHold.bits.OKeyHold)
+		{
+			//记忆模式长按3s进入关机模式，并清除必要设定
+			sOnKey.g_Key_Hold_cnt = 0;	//按键计时清0保证再次长按3s
+			uKeyHold.bits.OKeyHold = 0;
+			eReadyTask_Sta = Ready_Init;
+			eMain_Task = Task_Sleepmode;
+		}
+	}
+}
+
+void App_MemoryModeTKeyProcess(void)
+{
+	//测量键处理部分
+	if( uKeyPress.bits.TKeyPress && !uKeyRelease.bits.TKeyRelease && !uErrFlag.bits.Er2)
+	{
+		Auto_TurnOff_Time_Sel();	//按下关机时间清0
+		LTR553_Init();
+		//关背光
+		LED_CloseAll();
+		lcd_mem_clr();	//消隐记忆符号
+		lcd_badface_clr();
+		lcd_smileface_clr();
+        if(eTestmode_num != Insptectmode)
+        {
+            Disp_Time(1,uSetFlag.bits.TimeFormat,g_HourMem,g_MinuteMem);
+        }
+		
+		eMain_Task = Task_ReadyMode;
+		//准备进入测量模式
+		eReadyTask_Sta = Ready_DistanceCheck;
+
+	}
+
+	if( !uKeyPress.bits.TKeyPress )
+	{
+		uKeyRelease.bits.TKeyRelease = 0;
+	}
+}
+
+void App_MemoryModeMKeyProcess(void)
+{
+	#if !nation
+		//没按键则清抬起标志
+		if( uKeyRelease.bits.MKeyRelease && !uErrFlag.bits.Er2)				//如果模式按键没按下
+		{
 			Auto_TurnOff_Time_Sel();	//按下关机时间清0
-
-			//长按3s进记忆或关机（Er2错误，禁止进入记忆）
-			if(	uKeyHold.bits.OKeyHold && !uErrFlag.bits.Er2 )
+			uSetFlag.bits.VoiceEnable = !uSetFlag.bits.VoiceEnable;
+			Disp_VoiceSign();				
+			if(uSetFlag.bits.VoiceEnable ==1)  
 			{
-				//记忆模式长按3s进入关机模式，并清除必要设定
-				if( eMain_Task == Task_Memorymode )
-				{
-					F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
-					sOnKey.g_Key_Hold_cnt = 0;	//按键计时清0保证再次长按3s
-					uKeyHold.bits.OKeyHold = 0;
-					eReadyTask_Sta = Ready_Init;
-					eMain_Task = Task_Sleepmode;
-				}
-				else
-				{
-					// 非记忆模式长按3s进入记忆模式
-					eMain_Task = Task_Memorymode;
-					sOnKey.g_Key_Hold_cnt = 0;	//按键计时清0保证再次长按3s
-					uKeyHold.bits.OKeyHold = 0;
-					uKeyPress.bits.TKeyPress = 0;	//防止触发测量（215切换物温是On+Set键，非test键）
-					//切换模式状态标志处理
-					uErrFlag.g_ErrFlag = 0;		//清错误标志位
-					F_ReadyOk = 1;	//保证不会刷屏和哔哔
-					eReadyTask_Sta = Ready_WaitReady;	//保证能够进行通道切换
-				}
-			}
-		}
-		//开机键未按下时判定
-		else
-		{
-			//判断开机键按下后是否抬起（3s内非长按抬起关机）
-			if( uKeyRelease.bits.OKeyRelease )
-			{
-				if( !L_try_Obj_switch )
-				{
-					//如果处于准备好阶段且不在记忆模式，按下M键后抬起则关机
-					if( eMain_Task != Task_Memorymode )
-					{
-						uKeyRelease.bits.OKeyRelease = 0;
-						eReadyTask_Sta = Ready_Init;
-						eMain_Task = Task_Sleepmode;
-					}
-				}
-				else
-				{
-					uKeyRelease.bits.OKeyRelease = 0;
-					L_try_Obj_switch = 0;	//已抬起一次；
-				}
-			}
-
-			//测量键处理部分
-			if( uKeyPress.bits.TKeyPress && !uKeyRelease.bits.TKeyRelease)
-			{
-				Auto_TurnOff_Time_Sel();	//按下关机时间清0
-
-				if( F_ReadyOk )
-				{
-					LTR553_Init();
-
-					//关背光
-					LED_CloseAll();
-					//退出记忆模式，则还原变量
-					if( eMain_Task == Task_Memorymode )
-					{
-						F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
-						lcd_mem_clr();	//消隐记忆符号
-					}
-					// Clr_ModeSign();
-					lcd_badface_clr();
-					lcd_smileface_clr();
-					
-					eMain_Task = Task_ReadyMode;
-					//准备进入测量模式
-					eReadyTask_Sta = Ready_DistanceCheck;
-				}
-
-			}
-
-			if( !uKeyPress.bits.TKeyPress )
-			{
-				uKeyRelease.bits.TKeyRelease = 0;
-			}
-		}
-
-		#if !nation
-			//没按键则清抬起标志
-			if( !uKeyPress.bits.MKeyPress )				//如果模式按键没按下
-			{
-				if((Last_Key_State == 1))
-				{
-					uSetFlag.bits.VoiceEnable = !uSetFlag.bits.VoiceEnable;
-					Disp_VoiceSign();				
-					uKeyRelease.bits.MKeyRelease = 0;		//清除抬起标志
-					if(uSetFlag.bits.VoiceEnable ==1)  
-					{
-						#if Have_Voice_Func
-							PlayStatueParam(2 , 0 , 0);
-							PlayStatueParam(1 , Play_Stop,0);
-							PlayStatueParam(1 , Play_Di,0);
-						#else
-							BZ_Beep125();
-						#endif
-					}
-					else
-					{
-						#if Have_Voice_Func
-							AM5BA_Send_Cmd(LL_Stop, SS_Stop, Nodata);
-							Delay10ms(1);
-						#endif
-					}
-
-				}
-				Last_Key_State = 0;
-				uKeyRelease.bits.MKeyRelease = 0;		//清除抬起标志
-			}
-			else										//如果按键按下了
-			{
-				if( Last_Key_State==0 )
-				{
-					Last_Key_State = 1;
-				}
-
-				// 按道理来说国内的程序是不会有物温的，不过为了降低耦合还是加上吧
-				#if Func_Obj
-					//按下设置键，耳温、额温互相切换
-					if( (eTestmode_num == Objectmode || eTestmode_num == Foreheadmode) )
-					{
-						if( uKeyHold.bits.MKeyHold && !uKeyRelease.bits.MKeyRelease )
-						{
-							Auto_TurnOff_Time_Sel();	//按下关机时间清0
-
-							uKeyHold.bits.MKeyHold = 0;
-							uKeyRelease.bits.MKeyRelease = 1;
-							lcd_badface_clr();	//清哭脸
-							lcd_smileface_clr();	//显笑脸
-							if( eTestmode_num == Objectmode )
-							{
-								eTestmode_num = Foreheadmode;
-								lcd_forehead_en();	//清除额温标志
-								lcd_obj_clr();		//清除物温标志					
-							}
-							else
-							{
-								eTestmode_num = Objectmode;
-								lcd_forehead_clr();	//清除额温标志
-								lcd_obj_en();		//清除物温标志					
-							}
-							//切换模式，各标志位初始化
-							F_FirstBroadcast = 0;
-							F_DispNtc_Time_Date_En = 1;		//使能显示环温、日期、时间(记忆序号显示时会禁用)
-							F_Enter_Get_Ntc = 0;	//重新采集ntc
-							F_ReadyOk = 0;		//置未准备好标志位
-							F_Disp_Ready = 1;	//置刷新_ _._标志位
-							uErrFlag.g_ErrFlag = 0;	//清除所有错误
-							F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
-							eReadyTask_Sta = Ready_WaitReady;
-
-							/*模式新增，按键切换状态的时候增加声音功能*/
-							#if Have_Voice_Func
-								PlayStatueParam(2 , 0 , 0);
-								PlayStatueParam(1 , Play_Stop,0);
-								PlayStatueParam(1 , Play_Di,0);
-							#else
-								BZ_Beep50();
-								BZ_Beep50();		//蜂鸣2声
-							#endif
-						}
-					}
+				#if Have_Voice_Func
+					PlayStatueParam(2 , 0 , 0);
+					PlayStatueParam(1 , Play_Stop,0);
+					PlayStatueParam(1 , Play_Di,0);
+				#else
+					BZ_Beep125();
 				#endif
 			}
-		#else
-			#if Func_Obj
-				//按下设置键，耳温、额温互相切换
-				if( (eTestmode_num == Objectmode || eTestmode_num == Foreheadmode) )
-				{
-					if( uKeyHold.bits.MKeyHold && !uKeyRelease.bits.MKeyRelease )
-					{
-						Auto_TurnOff_Time_Sel();	//按下关机时间清0
-
-						uKeyHold.bits.MKeyHold = 0;
-						uKeyRelease.bits.MKeyRelease = 1;
-						lcd_badface_clr();	//清哭脸
-						lcd_smileface_clr();	//显笑脸
-						if( eTestmode_num == Objectmode )
-						{
-							eTestmode_num = Foreheadmode;
-							lcd_forehead_en();	//清除额温标志
-							lcd_obj_clr();		//清除物温标志					
-						}
-						else
-						{
-							eTestmode_num = Objectmode;
-							lcd_forehead_clr();	//清除额温标志
-							lcd_obj_en();		//清除物温标志					
-						}
-						//切换模式，各标志位初始化
-						F_FirstBroadcast = 0;
-						F_DispNtc_Time_Date_En = 1;		//使能显示环温、日期、时间(记忆序号显示时会禁用)
-						F_Enter_Get_Ntc = 0;	//重新采集ntc
-						F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
-						F_ReadyOk = 0;		//置未准备好标志位
-						F_Disp_Ready = 1;	//置刷新_ _._标志位
-						uErrFlag.g_ErrFlag = 0;	//清除所有错误
-						eReadyTask_Sta = Ready_WaitReady;
-
-						/*模式新增，按键切换状态的时候增加声音功能*/
-						#if Have_Voice_Func
-							PlayStatueParam(2 , 0 , 0);
-							PlayStatueParam(1 , Play_Stop,0);
-							PlayStatueParam(1 , Play_Di,0);
-						#else
-							BZ_Beep50();
-							BZ_Beep50();		//蜂鸣2声
-						#endif
-
-					}
-				}
-			#endif
-
-		#endif
-		
-		//没按键则清抬起标志
-		if( !uKeyPress.bits.MKeyPress )
-		{
-			uKeyRelease.bits.MKeyRelease = 0;
+			else
+			{
+				#if Have_Voice_Func
+					AM5BA_Send_Cmd(LL_Stop, SS_Stop, Nodata);
+					Delay10ms(1);
+				#endif
+			}
+			uKeyRelease.bits.MKeyRelease = 0;		//清除抬起标志
 		}
+	#endif
+	//没按键则清抬起标志
+	if( !uKeyPress.bits.MKeyPress )
+	{
+		uKeyRelease.bits.MKeyRelease = 0;
 	}
 }
 

@@ -47,7 +47,11 @@ void main(void)
 	#endif
 	if( uStaFlag.bits.LowBat )
 	{
-		eMain_Task = Task_Errmode;
+		Clr_Disp();
+		lcd_bat_en();
+		eMain_Task = Task_InitMode;
+		eInitTask_Sta = Init_Err;
+		eSleepTask_Sta = Sleep_false;
 	}
 	else
 	{
@@ -83,6 +87,7 @@ void main(void)
 
 	while(1)
 	{
+        WDTR = 0x5A;        // Clear WDTR Dog
 		//10ms基本定时器
 		if(F_10ms)
 		{
@@ -90,8 +95,13 @@ void main(void)
 			Time_Creat_20ms_50ms();
 			if (eMain_Task == Task_Memorymode ||eMain_Task == Task_ReadyMode)
 			{
-				Cal_Inspect_Detect();	//绑定检测模式、校准模式判断
-				ReadyMode_NtcMeas();	//F_ReadyOk置位则采集NTC
+				ReadyMode_NtcMeas();            //Disable不需要切换通道
+				if(uErrFlag.bits.Er2)
+                {
+                    if(eMain_Task == Task_Memorymode)
+                        eMain_Task = Task_ReadyMode;
+                    eReadyTask_Sta = Ready_DisEr2;
+                }
 			}
 		}
 
@@ -103,21 +113,22 @@ void main(void)
 			//扫描按键状态
 			HalKey_KeyScan();
 
-			//具体按键处理
-			App_KeyProcess();
+			// //具体按键处理
+			// App_KeyProcess();
 
 			//三色背光
 			if( F_LED_Enable )
 				Light_RGB();
 
-			if( eMain_Task == Task_ReadyMode )
+			if( eMain_Task == Task_ReadyMode || eMain_Task == Task_Memorymode)
 			{
 				//3s背光倒计时
 				Led_CountDown_3s();
 			}
 
 			//自动关机
-			if (eMain_Task == Task_ReadyMode || eMain_Task == Task_Setmode || eMain_Task == Task_InitMode || eMain_Task == Task_Unitmode)
+			// if (eMain_Task == Task_Memorymode || eMain_Task == Task_ReadyMode || eMain_Task == Task_Setmode || eMain_Task == Task_InitMode || eMain_Task == Task_Unitmode)
+            if (eMain_Task != Task_Testingmode || eMain_Task != Task_Calimode || eMain_Task != Task_Discali || eMain_Task != Task_BondTestmode ) /* 校准模式和绑定模式以及测量模式不会自动关机 */
 				Auto_TurnOff();
 		}
 
@@ -127,12 +138,8 @@ void main(void)
 			F_50ms = 0;
 
 			//开机全显外都可以使能日期、时间、环温循环显示
-			if( F_DispNtc_Time_Date_En )
+			if(  (eMain_Task == Task_Memorymode || eMain_Task == Task_ReadyMode || eMain_Task == Task_Testingmode) && (eTestmode_num != Insptectmode) )
 				Disp_Time_Date_Ambient();
-
-			//额温滚屏
-			if(F_Disp_Dash)
-				Disp_Dash();
 
 			//蓝牙超时计数器
 			#if Func_Ble
@@ -149,7 +156,7 @@ void main(void)
 			Update_SysTime();
 
 			//开机全显外都可以使能闪烁
-			if( F_DispNtc_Time_Date_En && eMain_Task != Task_BondTestmode && eMain_Task != Task_Sleepmode && eMain_Task != Task_Calimode)
+			if( ( eMain_Task == Task_ReadyMode || eMain_Task == Task_Testingmode) && (eTestmode_num != Insptectmode))
 			{
 				Disp_Colon();
 			}
@@ -158,7 +165,7 @@ void main(void)
 				//蓝牙超时时间累加
 				g_ble_timeout ++;
 				//蓝牙标志闪烁
-				if( F_Ble_Blink && F_Ble_En && eMain_Task != Task_BondTestmode && eMain_Task != Task_Sleepmode && eMain_Task != Task_Calimode )		//蓝牙连接，常亮
+				if( F_Ble_Blink && F_Ble_En && eMain_Task != Task_BondTestmode && eMain_Task != Task_Sleepmode && eMain_Task != Task_Calimode && eMain_Task != Task_Discali && eTestmode_num != Insptectmode)		//蓝牙连接，常亮
 					lcd_ble_xor();
 				if( Ble_TimeoutErr==eBle_Sta )    	//如果在断线状态，长时间拉低
 				{
@@ -169,7 +176,7 @@ void main(void)
 			#if Second_LVD == 1
 				/*低电压显示*/
 				/*初始化时不进行低电压符号操作*/
-				if( eMain_Task == Task_InitMode || eMain_Task == Task_BondTestmode || eMain_Task == Task_Calimode)
+				if( eMain_Task == Task_InitMode || eMain_Task == Task_BondTestmode || eMain_Task == Task_Calimode || eMain_Task == Task_Discali)
 				{
 				}
 				/*设置和关机时不显示低电压符号*/
@@ -180,20 +187,7 @@ void main(void)
 				}
 				else
 				{
-					/*如果电压高于2.7v*/
-					if(uStaFlag.bits.MidBat != 1 && uStaFlag.bits.LowBat != 1 )
-					{
-						/*显示电压符号*/
-						lcd_bat_full_en();
-						lcd_bat_en();
-					}
-					/*如果电压高于2.6v，但是低于2.7v*/
-					else if(uStaFlag.bits.LowBat != 1 && uStaFlag.bits.MidBat == 1)
-					{
-						/*低电压符号闪烁*/
-						lcd_bat_xor();
-						lcd_bat_full_clr();
-					}
+					LVD_Display();
 				}
 			#endif
 		}
@@ -274,11 +268,6 @@ void main(void)
 				//记忆模式任务
 				case Task_Memorymode:
 					App_Memory();
-					break;
-
-				//错误模式任务
-				case Task_Errmode:
-					App_Err();
 					break;
 
 				//标配保留

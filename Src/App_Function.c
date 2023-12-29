@@ -401,3 +401,30 @@ void HexToBcd(uint16 Hex_Value)
 			JMP	LOOPHEX
 		 }
 }
+
+/**************************************************************************
+函数名称：	void LVD_Display(void)
+函数功能：	低电时显示
+输入参数：	void
+输出参数：	void
+返回值  ：	无
+**************************************************************************/
+void LVD_Display(void)
+{
+     #if Second_LVD == 1
+        /*如果电压高于2.7v*/
+        if(uStaFlag.bits.MidBat != 1 && uStaFlag.bits.LowBat != 1 )
+        {
+            /*显示电压符号*/
+            lcd_bat_full_en();
+            lcd_bat_en();
+        }
+        /*如果电压高于2.6v，但是低于2.7v*/
+        else if(uStaFlag.bits.LowBat != 1 && uStaFlag.bits.MidBat == 1)
+        {
+            /*低电压符号闪烁*/
+            lcd_bat_xor();
+            lcd_bat_full_clr();
+        }
+    #endif
+}

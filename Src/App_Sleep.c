@@ -21,19 +21,22 @@ void App_Sleep(void)
 
 			//请养成习惯，还原主任务相关变量
 			//如果进入过检验模式或黑体模式，则需初始化
-			if(eTestmode_num == Insptectmode )			//生产校验模式的退出需要清除记忆
-				Clr_All_Memory();
 
-			if( eTestmode_num == Insptectmode || eTestmode_num == Blackbodymode )
+			if( eTestmode_num == Insptectmode )
 			{
 				eTestmode_num = Foreheadmode;
 				CF_Check();
+                Clr_All_Memory();
 			}
+            else if( eTestmode_num == Blackbodymode )
+            {
+                eTestmode_num = Foreheadmode;
+            }
 
 			// 关闭测距
 			LTR553_DisInit(); 
 			//主要变量初始化（错误清0）
-			uStaFlag.g_StatusFlag = 0;
+			// uStaFlag.g_StatusFlag = 0;
 			uErrFlag.g_ErrFlag = 0;
 
 			//各任务状态初始化
@@ -41,17 +44,16 @@ void App_Sleep(void)
 			eInitTask_Sta = Init_Set;
 			eBle_Sta = Ble_Disable;	
 
+            Er2_Display_Sound(RESET);//复位Er2错误
+
 			#if Have_Voice_Func
-				F_FirstBroadcast = 0;
 				/*清空语音处理函数的内容*/
 				PlayStatueParam(2 , 0 , 0);
-				PlayStatueParam(1 , Play_Stop,0);
+				// PlayStatueParam(1 , Play_Stop,0);
 				AM5BA_Send_Cmd(LL_Stop, SS_Stop, Nodata);
 			#endif
 
 			F_Mem_FirstEnter = 0;
-			//时间、日期、环温循环清0
-			F_DispNtc_Time_Date_En = 0;
 			F_FirstEnter_SetMode = 0;
 
 			// 关蜂鸣
@@ -71,16 +73,18 @@ void App_Sleep(void)
 			//如果关机时一直长按则进入黑体模式(此处与原汇编不一样)
 			if ( uKeyPress.bits.OKeyPress )
 			{
-				if( uKeyHold.bits.OKeyHold )
+				if( uKeyHold.bits.OKeyHold && !uStaFlag.bits.LowBat)
 				{
 					lcd_point_en();	//显示小数点
 
 					#if Have_Voice_Func
 						if( uSetFlag.bits.VoiceEnable )
 						{
+                            AM5BA_SPI_Init();
+							AM5BA_Power_Enable();
 							PlayStatueParam(2 , 0 , 0);
-							PlayStatueParam(1 , Play_Di,0);
-							App_PlayVoice3();
+							AM5BA_Send_Cmd(LL_Broadcast, SS_Di, Nodata);
+							Delay10ms(1);
 						}
 					#else
 						BZ_Beep400();
@@ -88,14 +92,18 @@ void App_Sleep(void)
 						BZ_Beep400();
 					#endif
 
-					while( !Port_On );	//等待释放进入
+					while( !Port_On )	//等待释放进入
+                    {
+                        WDTR = 0x5A;        // Clear WDTR Dog
+                    }
 					Disp_CAL();	//显示CAL表示进入黑体模式
 					Delay10ms(100);
+                    Er2_Display_Sound(RESET);  //复位Er2错误，可能存在黑体时首次Er2无声
 					Disp_Code(Soft_Code);	//显示程序编码
 					Disp_Version(Soft_External_Version);	//显示对外程序版本
 					Delay10ms(100);
 					HalKey_KeyClr();
-					F_Enter_Get_Ntc = 0;	//某些模式会只采集tp故必须切回ntc采集
+					Adc_Channel_Init(TPTONTC);	//某些模式会只采集tp故必须切回ntc采集
 					eTestmode_num = Blackbodymode;	//代表进入黑体模式
 					eSleepTask_Sta = Sleep_false;	//设置当前任务状态为初始状态
 					eMain_Task = Task_ReadyMode;
@@ -142,8 +150,7 @@ void App_Sleep(void)
 			FTC2ENB = 0;		//关TC2 timer
 			INTEN0 = 0;			//所有中断除能
 			INTEN1 = 0;			//所有中断除能
-			FGIE = 0 ;	
-					//关总中断
+			FGIE = 0 ;	        //关总中断
 			FCPUM1 = 1;		//Green mode（不能关T0模块）
 			NOP(2);
 
@@ -153,7 +160,7 @@ void App_Sleep(void)
 			{
 				 while( Port_On && Port_Test )
 				 {
-					//WDTR = 0X5A;	//喂狗
+					WDTR = 0X5A;	//喂狗
 					if( FT0IRQ )
 					{
 						FT0IRQ = 0;
@@ -197,20 +204,39 @@ void App_Sleep(void)
 				{
 					if( uKeyHold.bits.TKeyHold )
 					{
-						#if Have_Voice_Func
+                         //低电压检测
+                        #if Second_LVD == 1
+                           LBT_Chk();
+                        #else
+                           LVD_Init();
+                           LVD_Chk();
+                        #endif						//二级电压检测
+                        if( uStaFlag.bits.LowBat )
+                        {
+                           eSleepTask_Sta = Sleep_true;
+                        }
+                        else
+                        {
+                            #if Have_Voice_Func
 							AM5BA_SPI_Init();
 							AM5BA_Power_Enable();
 							PlayStatueParam(2 , 0 , 0);
                          	PlayStatueParam(1 , Play_VolumeMax,0);
-						#else
-							BZ_Beep125();
-						#endif
-						eSleepTask_Sta = Sleep_false;	//还原当前任务状态
-						eMain_Task = Task_Unitmode;
-						//进入设置态和快进为同一按键适用（当然非同一个按键也适用这样的写法）
-						HalKey_KeyClr();	//清除所有按键信息
-						App_SetMode();
-						while(!Port_Test);
+                            AM5BA_Send_Cmd(LL_Broadcast, SS_Di, Nodata);
+							Delay10ms(1);
+                            #else
+                                BZ_Beep125();
+                            #endif
+                            eSleepTask_Sta = Sleep_false;	//还原当前任务状态
+                            eMain_Task = Task_Unitmode;
+                            //进入设置态和快进为同一按键适用（当然非同一个按键也适用这样的写法）
+                            HalKey_KeyClr();	//清除所有按键信息
+                            App_SetMode();
+                            while(!Port_Test)
+                            {
+                                WDTR = 0x5A;        // Clear WDTR Dog
+                            }
+                        }
 					}
 				}
 				else

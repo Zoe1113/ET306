@@ -6,16 +6,17 @@
 typedef enum
 {
 	Ready_Init = 0,
-	Ready_NtcMeas ,		//ntc采集子任务
-	Ready_WaitReady ,	//等待就绪处理子任务
 	Ready_ReadyOk ,		//就绪处理子任务
-	Ready_DistanceCheck //距离检测子任务
+    Ready_Refresh,      //更新显示
+    Ready_NoRefresh,    //不需要更新显示
+	Ready_WaitReady ,	//等待就绪处理子任务
+    Ready_DistanceCheck,
+    Ready_DisEr2,       //显示Er1
 }eReadyModeTask;
 
 extern eReadyModeTask eReadyTask_Sta;
 
-extern bit F_FirstBroadcast;
 
 void App_ReadyMode(void);
-
+void Er2_Display_Sound(bit cmd);
 #endif

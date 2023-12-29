@@ -234,6 +234,7 @@ uint8 Uart_Receive_Event(void)
 				eBle_Sta = Ble_Advertising;
 				break;
 
+
 			case RxFunc_UpdateTime:
 				L_Success = 1;
 				g_Year = g_Ble_RxData_Buf[Index_data] + 2000;
@@ -462,11 +463,11 @@ void App_Upload_DeviceInfo(void)
 **************************************************************************/
 uint8 L_MemTotalNo;
 uint8 L_MemNo;
+uint8 F_Ble_FirstEnter = 0;			//蓝牙传输首次进入标志位
 uint8 App_Upload_Temperature(void)
 {
 	uint8 L_MemAdd;
 	static uint8 L_Checksum = 0;
-	static bit F_Ble_FirstEnter = 0;			//蓝牙传输首次进入标志位
 	static uint8 i = 1;
 	static uint8 L_datalenth = Index_data;		//计算数组的数据段标号
 	uint16 L_Temp;
@@ -479,6 +480,7 @@ uint8 App_Upload_Temperature(void)
 		L_MemTotalNo = I2C_Random_R(L_MemAdd);		//读取总记录号
 		L_MemNo = I2C_Random_R(L_MemAdd + I2C_Add_Offset);		//读取记忆号
 		I2C_Disable();
+        L_Checksum = 0;
 		F_Ble_FirstEnter = 1;
 	}
 	

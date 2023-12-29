@@ -36,7 +36,6 @@ extern int16 g_AdcData;				//ADC输出缓冲区高字节
 extern uint8 g_AdcCount;	//ADC计数单元
 extern int32 g_AdcSum;			//ADC COUNT之和的高字节
 
-extern bit F_Enter_Get_Ntc;
 
 void Drv_Adc_Init( void ) ;
 void Drv_Adc_Channel_Set( eADChannel eADCh ) ;
@@ -46,6 +45,6 @@ uint8 Get_Adc_Avg(void);
 uint8 Get_Ntc_Count(void);
 // void Drv_Adc_Offset_Set( eAdcOffsetSel eOffSel );
 void ReadyMode_NtcMeas(void);
-
+void Adc_Channel_Init(bit ChannelSwitch);
 #endif
 /*************************************************************************/

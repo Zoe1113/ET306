@@ -698,6 +698,14 @@ void Disp_VoiceSign(void)
 void Disp_Null(void)
 {
     Clr_Disp888();
+    lcd0 &= 0x08;
+    lcd1 = 0x00;
+    lcd2 = 0x00;
+    lcd3 = 0x00;
+	lcd4 = 0x00;
+	lcd5 = 0x00;
+    lcd6 &= 0x08;
+    lcd7 = 0x00;
     lcd10 = 0x02;
     lcd11 = 0x00;
     lcd12 = 0x02;

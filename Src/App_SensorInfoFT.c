@@ -24,7 +24,7 @@ const uint16 Distance_5cmval =  950;		//5cm距离便宜
 const int16 g_Table37C = 0x05EA;			//37℃校准理论值
 const int16 g_Table41C = 0x080B;			//41℃校准理论值
 #if nation									//国外 10-40℃ 国内16-35℃
-const uint16 g_NtcTableDown1 = 0x4D97;		//10℃NTC表格值
+const uint16 g_NtcTableDown1 = 0x62BC;		//5℃NTC表格值
 const uint16 g_NtcTableUp1 = 0x14CF;		//40℃NTC表格值
 #else
 const uint16 g_NtcTableDown1 = 0x3D5C;		//15℃NTC表格值 

@@ -24,7 +24,6 @@ enum eTestmode_Status
 
 eTestmode eTestmode_num;
 
-bit F_Disp_Dash;	//滚屏标志位
 static uint8 g_measure_time;	//测量时间计数器
 static int16 g_TpStep_max;	//最大值暂存区
 static int16 g_TpStep_Disp;  //目标温度0.1分辨率
@@ -70,10 +69,15 @@ void App_TestingMode(void)
 			// Clr_ModeSign();
 			lcd_badface_clr();
 			lcd_smileface_clr();
-
+            F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
+            uStaFlag.bits.Fever = 0;
 			//保存按下时ntc数据
 			Ntc_Caculate();
 			NtcTable_Check();
+            if( eTestmode_num == Insptectmode )
+            {
+                NtcTableWider_Check();
+            }
 			if( uErrFlag.bits.Er2)
 			{
 				Clr_Disp888();
@@ -231,7 +235,6 @@ void App_TestingMode(void)
 					}
 					else
 					{
-						F_Disp_Dash = Disable;	//停止刷屏
 						F_First_Enter_ForeheadTp = 0;	//清0保证下次可以采集
 						g_TpStep = g_TpStep_max;
 						Body_MeasureRange_Check();
@@ -306,7 +309,6 @@ void App_TestingMode(void)
 					}
 					else
 					{
-						F_Disp_Dash = Disable;	//停止刷屏
 						F_First_Enter_ForeheadTp = 0;	//清0保证下次可以采集
 						g_TpStep = g_TpStep_max;
 						Obj_MeasureRange_Check();
@@ -353,6 +355,7 @@ void App_TestingMode(void)
 
 				//只有有测量结果时才会上传记忆
 				#if Func_Ble
+                    F_Ble_FirstEnter = 0;
 					eBle_Sta = Ble_UploadData;
 				#endif
 			}
@@ -405,14 +408,12 @@ void App_TestingMode(void)
 		case Test_End:
 			eTestTask_Sta = Test_Init;		//当前任务状态初始化
 			eMain_Task = Task_ReadyMode;	//切换到下个任务
-			F_Enter_Get_Ntc = 0;			//切换到ntc通道
-			g_3s_Count = CountDown_3s;		//开启背光3s倒计时
-			F_ReadyOk = 0;		//清准备好标志位                     
+			Adc_Channel_Init(TPTONTC);		//切换到ntc通道
+			g_3s_Count = CountDown_3s;		//开启背光3s倒计时                    
 			uKeyRelease.bits.TKeyRelease = 1;	//必须抬起按下才可以触发第二次切换
 
 			//更改为无测量间隔
-			eReadyTask_Sta = Ready_WaitReady;	//下个任务状态初始化
-			uErrFlag.g_ErrFlag = 0;
+			eReadyTask_Sta = Ready_NoRefresh;	//下个任务状态初始化
 			break;
 
 		default:

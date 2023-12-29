@@ -94,6 +94,7 @@ void Delay10ms(uint8 Num)
 	uint16 j;
 	for(i = 0 ; i < Num ; i++)
 	{
+        WDTR = 0x5A;        // Clear WDTR Dog
 		for(j = 0 ; j < 1000 ; j++)
 		{
 		 	__asm

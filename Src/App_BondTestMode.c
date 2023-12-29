@@ -59,9 +59,15 @@ void App_BondTestMode(void)
 			Disp_Debug1();
 			LED_Green_En();
 			Delay10ms(30);
-			while( !Get_Adc_Avg() );
+			while( !Get_Adc_Avg() )
+            {
+                WDTR = 0x5A;        // Clear WDTR Dog
+            }
 			g_AdcDoff = g_AdcSum;
-			while( Port_Test );
+			while( Port_Test )
+            {
+                WDTR = 0x5A;        // Clear WDTR Dog
+            }
 			eBondTestTask = BondTest_Disp2;
 			break;
 
@@ -72,9 +78,15 @@ void App_BondTestMode(void)
 			#if Func_3color
 				LED_Yellow_En();
 			#endif
-			F_Enter_Get_Ntc = 0;
-			while( !Get_Ntc_Count() );
-			while( Port_Test );
+			Adc_Channel_Init(TPTONTC);//ADC初始化和通道切换
+			while( !Get_Ntc_Count() )
+            {
+                WDTR = 0x5A;        // Clear WDTR Dog
+            }
+			while( Port_Test )
+            {
+                WDTR = 0x5A;        // Clear WDTR Dog
+            }
 			Ntc_Caculate();
 			eBondTestTask = BondTest_Ntc;
 			break;
@@ -126,12 +138,16 @@ void App_BondTestMode(void)
 
 			Drv_PGA_Init(Adc_PGA_Gain);
 			Drv_Adc_Channel_Set(AI3_AI4);		//切换到Tp采集
-			while( !Get_Adc_Avg());
+			while( !Get_Adc_Avg())
+            {
+                WDTR = 0x5A;        // Clear WDTR Dog
+            }
 			g_TpCount = g_AdcSum;
 			Delay10ms(50);
 
 			while( Port_Test )
 			{
+                WDTR = 0x5A;        // Clear WDTR Dog
 				// 设定绑定厂无法进入
 				if( !Port_Cal )
 				{
@@ -185,120 +201,14 @@ void App_BondTestMode(void)
 				Disp_ErN(1);
 				Clr_ModeSign();
 				Delay10ms(100);
-				while( Port_Test );
+				while( Port_Test )
+                {
+                    WDTR = 0x5A;        // Clear WDTR Dog
+                }
 			}
 			// 让他自动跳转到关机休眠
 			eBondTestTask = BondTest_End;
 			break;
-
-		// //显示程序编码和版本
-		// case BondTest_Version:
-		// 	Clr_Disp();
-		// 	Disp_Code(Soft_Code);
-		// 	Disp_Version(Soft_Internal_Version);
-		// 	Delay10ms(50);
-		// 	while( Port_Test );
-		// 	eBondTestTask = BondTest_Sensor;
-		// 	break;
-
-		// //显示传感器名称
-		// case BondTest_Sensor:
-		// 	Disp_Sensor_Name();
-		// 	Delay10ms(50);
-		// 	while( Port_Test )
-		// 	{
-		// 		if( !Port_Cal )
-		// 		{
-		// 			//显示传感器参数循环显示
-		// 			Disp_Temp(0,1,0,g_AdcDoff);
-		// 			Delay10ms(100);
-		// 			Disp_Temp(0,1,0,g_OpDoff);
-		// 			Delay10ms(100);
-		// 			// Disp_Temp(0,1,0,g_OpOffsetDoff);
-		// 			// Delay10ms(100);
-		// 			Disp_Temp(0,1,0,g_Cali25TP);
-		// 			Delay10ms(100);
-		// 			Disp_Temp(0,1,0,g_Cali37Data);
-		// 			Delay10ms(100);
-		// 			Disp_Temp(0,1,0,g_Cali41Data);
-		// 			Delay10ms(100);
-		// 			Disp_Temp(0,1,0,g_Distance);
-		// 			Delay10ms(100);					
-		// 			Disp_Sensor_Name();
-		// 			Delay10ms(100);		
-		// 		}
-		// 	}
-		// 		eBondTestTask = BondTest_Store;
-
-		// 	break;
-
-		//存储校准值和校验和
-		// case BondTest_Store:
-		// 	I2C_masterInit();
-		// 	g_CheckSum = 0x00;
-
-		// 	g_CheckSum += g_Cali25TP >> 8;
-		// 	I2C_Byte_W(I2C_Add_Cali25TP, g_Cali25TP >> 8);
-		// 	Delay1ms(5);
-
-		// 	g_CheckSum += g_Cali25TP ;
-		// 	I2C_Byte_W(I2C_Add_Cali25TP + 1, g_Cali25TP);
-		// 	Delay1ms(5);
-
-		// 	g_CheckSum += g_Cali37Data >> 8;
-		// 	I2C_Byte_W(I2C_Add_Cali37TP, g_Cali37Data >> 8);
-		// 	Delay1ms(5);
-
-		// 	g_CheckSum += g_Cali37Data;
-		// 	I2C_Byte_W(I2C_Add_Cali37TP + 1, g_Cali37Data);
-		// 	Delay1ms(5);
-
-		// 	g_CheckSum +=g_Cali41Data >> 8;
-		// 	I2C_Byte_W(I2C_Add_Cali41TP, g_Cali41Data >> 8);
-		// 	Delay1ms(5);
-
-		// 	g_CheckSum += g_Cali41Data;
-		// 	I2C_Byte_W(I2C_Add_Cali41TP + 1, g_Cali41Data);
-		// 	Delay1ms(5);
-
-		// 	g_CheckSum +=g_Distance >> 8;
-		// 	I2C_Byte_W(Distance_5cm, g_Distance >> 8);
-		// 	Delay1ms(5);
-		// 	g_CheckSum += g_Distance;
-		// 	I2C_Byte_W(Distance_5cm + 1, g_Distance);
-		// 	Delay1ms(5);
-
-
-		// 	I2C_Byte_W(I2C_Add_CheckSum, g_CheckSum);
-		// 	Delay1ms(5);
-
-		// 	//检查校验和是否正确，如果错误显示Er
-		// 	Param_Check();
-		// 	I2C_Disable();
-
-			
-		// 	//判定校验和是否错误，错误则显示Er
-		// 	if( uErrFlag.bits.Er1 )
-		// 	{
-		// 		Disp_ErN(1);
-		// 		I2C_masterInit();			
-		// 		I2C_Byte_W(I2C_Add_IdentifyCode, 0xFF);		//识别码清除保证可以复位擦除
-		// 		Delay1ms(1);
-		// 		I2C_Disable();
-		// 		eBondTestTask = BondTest_Err;
-		// 	}
-		// 	else
-		// 		eBondTestTask = BondTest_End;	//默认正常退出
-		// 	break;
-
-		//校准出错等待关机
-		// case  BondTest_Err:
-		// 	Delay10ms(100);
-		// 	lcd_colon_clr();
-		// 	//Auto_TurnOff_Time_Sel();
-		// 	LED_Green_En();
-		// 	while(1);
-		// 	break;
 
 		//关机，并还原任务状态
 		case BondTest_End:

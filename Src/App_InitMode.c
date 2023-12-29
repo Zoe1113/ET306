@@ -38,7 +38,14 @@ void App_InitMode(void)
 			#endif
 			if( uStaFlag.bits.LowBat )
 			{
-				eMain_Task = Task_Errmode;
+				Clr_Disp();
+				Disp_LowBat();	//显示低电压符号
+				Auto_TurnOff_Time_Sel();	//关机时间选择
+				eInitTask_Sta = Init_Err;
+                #if Have_Voice_Func
+					PlayStatueParam(2 , 0 , 0);
+                    PlayStatueParam(1 , Play_Lowbat,0);
+				#endif
 			}
 			else
 			{
@@ -81,7 +88,7 @@ void App_InitMode(void)
 			if( Get_Adc_Avg() )
 			{
 				g_OpDoff = g_AdcSum;
-				F_Enter_Get_Ntc = 0;	//使能ntc采集
+				Adc_Channel_Init(TPTONTC);	//ADC初始化和通道切换
 				eInitTask_Sta = Init_Ntc;
 			}
 			break;
@@ -134,10 +141,11 @@ void App_InitMode(void)
 					Clr_Disp();
 					Disp_BadFace();
 					Clr_All_Memory();
+                    NtcTableWider_Check();
 					uSetFlag.bits.Unit = Unit_C;	//进入检验态默认C
 					eTestmode_num = Insptectmode;	//非任务切换，仅改变测量模式而已
 				}
-				if( uKeyHold.bits.OKeyHold && !uKeyPress.bits.TKeyPress )
+				if( uKeyHold.bits.OKeyHold && eTestmode_num != Insptectmode/*!uKeyPress.bits.TKeyPress */)
 				{
 					eInitTask_Sta = Init_Set;
 					eMain_Task = Task_Setmode;
@@ -148,9 +156,9 @@ void App_InitMode(void)
 					{
 						Clr_Disp();
 						Disp_JLI();							//清除显示
-						eMain_Task = Task_Discali;	
+						eMain_Task = Task_Discali;
 					}
-				#endif	
+				#endif
 			}
 			else
 			{
@@ -161,9 +169,21 @@ void App_InitMode(void)
 		//初始化任务结束，还原当前任务为初始状态
 		case Init_End:
 			HalKey_KeyClr();	//清除所有按键信息
+            #if Func_Ble
+                F_Ble_En = Enable;		//开启蓝牙
+            #endif
 			eInitTask_Sta = Init_Set;		//任务切换必须将当前任务状态设定为初始状态
 			eMain_Task = Task_ReadyMode;	//切换到下一个任务
-			eReadyTask_Sta = Ready_Init;
+			if(eTestmode_num != Insptectmode)
+            {
+                Clr_Disp();
+                eReadyTask_Sta = Ready_Init;
+            }
+            else
+            {
+                eReadyTask_Sta = Ready_Refresh;
+            }
+            Auto_TurnOff_Time_Sel();	//关机时间选择
 
 			#if Distence_En								//带距离功能
 				LTR553_DisInit();	

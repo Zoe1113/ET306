@@ -38,6 +38,5 @@
 #include "Drv_LVD.h"
 #include "Drv_Distance.h"
 #include "App_Discailmode.h"
-#include "App_ErrMode.h"
 
 #endif

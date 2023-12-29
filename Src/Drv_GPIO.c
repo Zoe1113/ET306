@@ -40,6 +40,10 @@ void Cal_Inspect_Detect(void)
 	//设置态决不允许进入校温，汇编和C的程序结构不一样，未初始化adc
 	if( !Port_Cal && !Port_Debug && eMain_Task == Task_ReadyMode )
 	{
+        #if Func_Ble
+            F_Ble_En = Disable;		//开启蓝牙
+            Port_Ble_En = Disable;	//蓝牙睡眠重启
+        #endif
 		eMain_Task = Task_Calimode;		//用户模式下短路debug和cal进入校温模式
 	}
 }
@@ -155,9 +159,9 @@ void GPIO_PowerDown( void )
 	//0: input mode, 1: output mode
 	P0M = 0x2C;			//0b00101100
 	//0: disable pullup, 1: enable pullup, pull resistor = 200k
-	P0UR = 0x13;		//0b00010011
+	P0UR = 0x1F;		//0b00010011
 	//0: low level, 1: high level
-	P0 = 0x13;			//0b00010011
+	P0 = 0x1F;			//0b00010011
 
 	//BLE_BUSY输出0,BZ不上拉输出0,MISO/MOSI/SCK/TX均输出不上拉低电平,CE输出上拉高电平
 	//0: input mode, 1: output mode

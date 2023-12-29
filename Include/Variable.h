@@ -30,20 +30,24 @@
 #define Func_debug 0 	//1：开启debug测试，0：未开启debug测试
 #define ET_FT 1 	//0:耳温枪，1:额温枪，2：耳额温             //ET_FT定义为1时，必须再加Distence_En的宏定义
 #define OffsetTable2open 0   //0:关闭第二张黑体表格   1:打开第二张黑体表格   程序空间不够关闭，空间足够必须打开
-#define ParamModif         0  //0:关闭后门调参节约空间   1:打开后门调参   程序空间不够关闭，空间足够必须打开
+#define ParamModif         1  //0:关闭后门调参节约空间   1:打开后门调参   程序空间不够关闭，空间足够必须打开
 #define Forehead_Temple_Offset         0  //额温补偿部位为太阳穴(接触非接触) 
 #define Forehead_Central_Offset         1  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
-#define Ear_Forehead_Temple_Offset         0  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
-#define Ear_Forehead_Central_Offset         1  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
-#define ForeheadOffset         Forehead_Central_Offset   //Forehead_Central_Offset 
+#define Ear_Forehead_Temple_Offset         2  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
+#define Ear_Forehead_Central_Offset         3  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
+#if Forehead_Contact == 0   //表示非接触
+    #define ForeheadOffset         Forehead_Central_Offset   //Forehead_Central_Offset 
+#else                       //接触
+    #define ForeheadOffset         Forehead_Temple_Offset   //Forehead_Central_Offset 
+#endif
 
-#define Soft_Code 459
+#define Soft_Code 744
 
 //请仔细核对基础特性编码表！！！！！！
 
 //以下为DET-306非接触式额温计
 
-#if Soft_Code == 230		// 物温+无背光/绿光+测距
+#if Soft_Code == 230		// 物温+无背光/绿光+测距，无语音，无蓝牙
 	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
@@ -59,7 +63,7 @@
 	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
-#if Soft_Code == 231		//国外,非接触,1S长按保持,无/单背光,无语音,有物温,测距
+#if Soft_Code == 231		//国外,非接触,1S长按保持,三色背光,无语音,有物温,测距
 	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
@@ -75,7 +79,7 @@
 	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
-#if Soft_Code == 232		//三色背光，英，测距
+#if Soft_Code == 232		//物温，三色背光，（语音）英，测距
 	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
@@ -123,7 +127,7 @@
 	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
-#if Soft_Code == 459	//306b
+#if Soft_Code == 459	//306b          蓝牙/三色/语音/测距
 #define Func_Ble 1						//蓝牙功能开启（0未开启，1开启）
 #define Forehead_Contact 0				//0表示非接触，1表示接触
 #define Forehead_Measure_Method 1		//0：3s测量，1：1s长按保持
@@ -238,7 +242,7 @@
 #endif
 
 
-#if Soft_Code == 744	//三色背光，蓝牙，中文，测距，接触 306b
+#if Soft_Code == 744	//三色背光，蓝牙，中文，测距，非接触 306b
 	#define Func_Ble 1					//蓝牙功能开启（0未开启，1开启）
 	#define Forehead_Contact 0			//0表示非接触，1表示接触
 	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
@@ -254,6 +258,28 @@
 	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
+#if Soft_Code == 999	//三色背光，蓝牙，中文，测距，接触 306b
+	#define Func_Ble 1					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0			//0表示非接触，1表示接触
+	#define Forehead_Measure_Method 0	//0：3s测量，1：1s长按保持
+	#define Func_Obj 1					//0：无物温功能，1：有物温功能
+	#define Func_3color	1				//1：开启3色背光，0：无背光或单色背光
+	#define Second_LVD 1		        //0:一级电压 1：二级电压
+	#define Have_Voice_Func 1   		//是否开启语音功能
+	#define Voice_Lang 1				//1:英文，0：中文
+	#define Have_VoiceLang_Change 1		//0:无语种切换，1：有语种切换
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Distence_En 1     			//1:开启测距功能   0：关闭测距功能
+	#define nation 0     				//1:国外   0：国内
+	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
+#endif
+
+//增加程序命令宏
+#define RUN 0
+#define RESET 1
+
+#define NTCTOTP 0
+#define TPTONTC 1
 
 #define Enable  1
 #define Disable 0
@@ -274,9 +300,6 @@
 #define int16 	 long
 #define int32 	 long long
 
-extern bit F_ReadyOk;
-extern bit F_Disp_Ready;
-extern bit F_DispNtc_Time_Date_En;
 
 /**************************开机不可清除RAM区******************************/
 extern volatile uint8 g_Hour;		//用于表示时间-小时寄存器
@@ -301,6 +324,7 @@ extern uint16 g_NtcCount;		//NTC ADC COUNT
 extern int16 g_TpCount;			//TP ADC COUNT
 extern uint16 g_NtcStep;		//NTC查表步长的高字节(NTC温度)
 extern int16 g_TpStep;			//TP查表步长的高字节(目标温度)
+extern uint8 F_Ble_FirstEnter;
 
 //掉电不能清除
 typedef union

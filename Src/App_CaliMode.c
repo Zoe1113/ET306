@@ -34,14 +34,13 @@ void App_CaliMode(void)
 		//显示Ab后，显示当前环境温度
 		case Cali_Ntc:
 			LED_CloseAll();
-			//关闭时间、关闭闪烁
-			F_DispNtc_Time_Date_En = 0;
 			Disp_Ab();
 			Tone_Init();
 			Delay10ms(100);
-			F_Enter_Get_Ntc = 0;
+			Adc_Channel_Init(TPTONTC);//ADC初始化和通道切换
 			do
 			{
+                WDTR = 0x5A;        // Clear WDTR Dog
 				if( Get_Ntc_Count() )
 				{
 					Ntc_Caculate();
@@ -73,6 +72,7 @@ void App_CaliMode(void)
 			F_CaliMode_KeyPress = 1;	//强行进入S_ADStable判稳
 			while( eCaliTask )
 			{
+                WDTR = 0x5A;        // Clear WDTR Dog
 				eCaliTask = S_Adc_Stable();	//用了一个返回值技巧进行case跳转，这种方法慎用
 			}
 			Tone_Init();
@@ -88,11 +88,13 @@ void App_CaliMode(void)
 			Clr_Disp();
 			do
 			{
+                WDTR = 0x5A;        // Clear WDTR Dog
 				S_Adc_Stable();
 				Disp_Temp(0,1,0,g_AdcSum);		//显示实时Adc值
 			}while( Port_Test );
 			while( S_Adc_Stable() )				//用了一个返回值技巧进行case跳转，这种方法慎用
 			{
+                WDTR = 0x5A;        // Clear WDTR Dog
 				Disp_Temp(0,1,0,g_AdcSum);
 			}
 			Tone_Init();
@@ -119,11 +121,13 @@ void App_CaliMode(void)
 			Clr_Disp();
 			do
 			{
+                WDTR = 0x5A;        // Clear WDTR Dog
 				S_Adc_Stable();
 				Disp_Temp(0,1,0,(g_AdcSum-L_AirTPCount));		//实时Adc值
 			}while( Port_Test );
 			while( S_Adc_Stable() )
 			{
+                WDTR = 0x5A;        // Clear WDTR Dog
 				Disp_Temp(0,1,0,(g_AdcSum-L_AirTPCount));		//实时Adc值
 			}
 			Tone_Init();
@@ -158,7 +162,7 @@ void App_CaliMode(void)
 				eCaliTask = Cali_Err;
 			}
 
-			//判断校准值相对误差是否＜0.2℃
+			// 判断校准值相对误差是否＜0.2℃
 			if ( S_Adjust() )
 			{
 				Disp_Err();
@@ -178,7 +182,10 @@ void App_CaliMode(void)
 		//校准出错等待关机
 		case Cali_Err:
 			Delay10ms(100);
-			while( Port_On );
+			while( Port_On )
+            {
+                WDTR = 0x5A;        // Clear WDTR Dog
+            }
 			eCaliTask = Cali_Ntc;			//恢复当前任务以便下回从第一个任务开始
 			eMain_Task = Task_Sleepmode;
 			break;
@@ -186,11 +193,12 @@ void App_CaliMode(void)
 		//还原当前模式任务状态及各变量，并回到生产模式
 		case Cali_End:
 			F_CaliMode_KeyPress = 0;
+            eTestmode_num = Insptectmode;	//跳转到生产模式
 			eCaliTask = Cali_Ntc;			//恢复当前任务以便下回从第一个任务开始
 			eMain_Task = Task_ReadyMode;	//回到ready主任务模式
-			eReadyTask_Sta = Ready_Init;
-			F_Enter_Get_Ntc = 0;
-			eMain_Task = Task_Sleepmode;
+			eReadyTask_Sta = Ready_Refresh;
+			Adc_Channel_Init(TPTONTC);//ADC初始化和通道切换
+            Auto_TurnOff_Time_Sel();
 			break;
 
 		default:
@@ -230,6 +238,7 @@ uint8 S_Adc_Stable(void)
 		i = 8;
 		while( i )
 		{
+            WDTR = 0x5A;        // Clear WDTR Dog
 			if( Get_Adc_SingleRead() )		//模数转换是否完成 FDRDY 1：转换完成 0：正在转换
 			{
 				*p++ = g_AdcData;

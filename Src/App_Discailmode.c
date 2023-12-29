@@ -34,6 +34,7 @@ void App_Discali(void)
 			Clr_Disp();
 			do
 			{
+                WDTR = 0x5A;        // Clear WDTR Dog
 				distance_get = LTR553_Disval_back();
 				Disp_Text_num(distance_get);
 				Delay10ms(10);
@@ -78,7 +79,10 @@ void App_Discali(void)
 		//校准出错等待关机
 		case Discali_Err:
 			Delay10ms(100);
-			while( Port_Test );
+			while( Port_Test )
+            {
+                WDTR = 0x5A;        // Clear WDTR Dog
+            }
 			eDiscaliTask = Discail_Dis;			//恢复当前任务以便下回从第一个任务开始
 			eMain_Task = Task_Sleepmode;        //ER9 报错按键关机
 			break;

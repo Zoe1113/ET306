@@ -238,6 +238,7 @@ void Parm_AutoCheck(void)
 				Auto_TurnOff_Time_Sel();	//关机时间选择
 				while ( Port_Test )
                 {
+                    WDTR = 0x5A;        // Clear WDTR Dog
                     if(i)
                     {
                         i--;
@@ -254,6 +255,7 @@ void Parm_AutoCheck(void)
 			Auto_TurnOff_Time_Sel();	//关机时间选择
 			while ( Port_Test )
 			{
+                WDTR = 0x5A;        // Clear WDTR Dog
 				if( !Port_Debug && !Port_Cal )
 				{
 					Param_Init();
@@ -269,66 +271,6 @@ void Parm_AutoCheck(void)
 		}
 	}    
 }
-/*
-void Parm_AutoCheck(void)
-{
-	//EEPROM参数校验(如果校验和识别码都错则初始化数据，如果仅校验和错误则报错)
-	Param_Check();
-	if( uErrFlag.bits.Er5 )
-	{
-		if( uStaFlag.bits.Identify )
-		{
-			Param_Init();
-			Param_Check();
-			if( uErrFlag.bits.Er5 )
-			{
-				Clr_Disp();
-				Disp_ErrMsg();	//显示错误信息(此处设计为如果初始化成功，则不会显示错误信息，如果依然Er5则报错)
-                ButtonLEDStateChange(1);
-				Auto_TurnOff_Time_Sel();	//关机时间选择
-                uint8 i = 10;
-				while ( Port_On ) 
-                {
-                    if(i)
-                    {
-                        i--;
-                        Delay10ms(10);
-                    }
-                    else
-                        Button_Led_Yel_Dis();
-                }
-				eMain_Task = Task_Sleepmode;
-			}
-		}
-		else
-		{
-			Clr_Disp();
-			Disp_ErrMsg();	//显示错误信息
-            ButtonLEDStateChange(1);
-			Auto_TurnOff_Time_Sel();	//关机时间选择
-            uint8 i = 10;
-			while ( Port_On )
-			{
-				if( !Port_Debug && !Port_Cal )
-				{
-					Param_Init();
-					Disp_PAS();
-				}
-                if(i)
-                {
-                    i--;
-                    Delay10ms(10);
-                }
-                else
-                    Button_Led_Yel_Dis();
-			}
-			eMain_Task = Task_Sleepmode;
-		}
-        Button_Led_Yel_Dis();
-	}
-   
-}
-*/
 
 /**************************************************************************
 函数名称：	void Param_Calistore(void)

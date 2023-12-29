@@ -21,5 +21,6 @@ void NtcTable_Check(void);
 int16 CToF(int16 L_Temp);
 int16 Temp_Resolution_Adjust(int16 L_Temp);
 void HexToBcd(uint16 Hex_Value);
+void LVD_Display(void);
 
 #endif

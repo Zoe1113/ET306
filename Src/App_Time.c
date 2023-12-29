@@ -186,7 +186,7 @@ void Disp_Time_Date_Ambient(void)
 	g_50ms_Count ++;
 
 	//记忆模式非空时日期/时间循环显示
-	if( eMain_Task == Task_Memorymode && !F_MemNull && F_Mem_Disp)
+	if( (eMain_Task == Task_Memorymode ) && !F_MemNull && Port_On)
 	{
 		F_Colon_Blink = Disable;
 		switch(g_50ms_Count)
@@ -206,8 +206,7 @@ void Disp_Time_Date_Ambient(void)
 	}
 
 	//当测量准备好时，或，当记忆为空时，日期时间循环3s显示
-	if( ( eMain_Task == Task_ReadyMode )|| ( eMain_Task == Task_Testingmode ) || \
-	( eMain_Task == Task_Memorymode && F_MemNull ) || ( eMain_Task == Task_Errmode && uErrFlag.bits.Er2 ))
+	if( ( eMain_Task == Task_ReadyMode) || (eMain_Task == Task_Testingmode ))
 	{
 		switch(g_50ms_Count)
 		{
@@ -256,34 +255,34 @@ void Disp_Colon(void)
 占用空间：	TBD
 备    注：	50ms时基，实测额温测量时间为3.3s，故按300ms轮询，总计1.2*3=3.6s
 **************************************************************************/
-void Disp_Dash(void)
-{
-	g_300ms_Count++;
+// void Disp_Dash(void)
+// {
+// 	g_300ms_Count++;
 
-	//总计4轮，-/-/-/消失共4次，故1s/4=250ms，250/50=5；
-	if( g_300ms_Count == 1 )	//50ms
-	{
-		lcd10 |= lcd_dash;
-	}
-	if( g_300ms_Count == 7 )	//350ms
-	{
-		lcd12 |= lcd_dash;
-	}
-	if( g_300ms_Count == 13 )	//650ms
-	{
-		lcd14 |= lcd_dash;
-	}
-	if( g_300ms_Count == 19 )	//950ms
-	{
-		lcd10 &= ~lcd_dash;
-		lcd12 &= ~lcd_dash;
-		lcd14 &= ~lcd_dash;
-	}
-	if( g_300ms_Count == 24 )	//1200ms
-	{
-		g_300ms_Count = 0;	
-	}
-}
+// 	//总计4轮，-/-/-/消失共4次，故1s/4=250ms，250/50=5；
+// 	if( g_300ms_Count == 1 )	//50ms
+// 	{
+// 		lcd10 |= lcd_dash;
+// 	}
+// 	if( g_300ms_Count == 7 )	//350ms
+// 	{
+// 		lcd12 |= lcd_dash;
+// 	}
+// 	if( g_300ms_Count == 13 )	//650ms
+// 	{
+// 		lcd14 |= lcd_dash;
+// 	}
+// 	if( g_300ms_Count == 19 )	//950ms
+// 	{
+// 		lcd10 &= ~lcd_dash;
+// 		lcd12 &= ~lcd_dash;
+// 		lcd14 &= ~lcd_dash;
+// 	}
+// 	if( g_300ms_Count == 24 )	//1200ms
+// 	{
+// 		g_300ms_Count = 0;	
+// 	}
+// }
 
 /**************************************************************************
 函数名称：	void Update_SysTime(void)

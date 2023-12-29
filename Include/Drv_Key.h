@@ -114,5 +114,10 @@ void HalKey_Scan(uint8 L_Keydata,  strKey *sKey);
 void HalKey_Set_KeyMode(uint8 function,  strKey *sKey);
 void HalKey_KeyClr(void);
 
-
+void App_ReadyModeTKeyProcess(void);
+void App_ReadyModeOKeyProcess(void);
+void App_ReadyModeMKeyProcess(void);
+void App_MemoryModeOKeyProcess(void);
+void App_MemoryModeTKeyProcess(void);
+void App_MemoryModeMKeyProcess(void);
 #endif

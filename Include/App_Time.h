@@ -45,7 +45,7 @@ void Auto_TurnOff_Time_Sel(void);
 void Auto_TurnOff(void);
 void Light_RGB(void);
 void Update_SysTime(void);
-void Disp_Dash(void);
+// void Disp_Dash(void);
 
 
 #endif

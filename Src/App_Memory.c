@@ -43,6 +43,9 @@ uint8 g_MonthMem_momeory;  //记忆更新下的模式记忆
 **************************************************************************/
 void App_Memory(void)
 {
+	App_MemoryModeOKeyProcess();
+	App_MemoryModeTKeyProcess();
+	App_MemoryModeMKeyProcess();
 	int16 L_Temp;
 
 	//首次进入吗？
@@ -56,18 +59,21 @@ void App_Memory(void)
 	//如果按下，且未更新过记忆序号，则更新记忆序号
 	if ( uKeyPress.bits.OKeyPress && !F_MemNo_Disp )
 	{
+        Auto_TurnOff_Time_Sel();
 		lcd_obj_clr();										//清除物温标志
 		lcd_forehead_clr();									//清除额温标志		
 		F_MemNo_Disp = 1;		//清记忆值刷新标志位
 		F_Mem_Disp = 0;
 		Disp_MemNo();
 		LED_CloseAll();
+        LED_Green_En();
 		g_3s_Count = CountDown_3s;	//开启背光3s倒计时
 	}
 
 	//如果抬起，且未更新过记忆值，则更新记忆值
 	if ( uKeyRelease.bits.OKeyRelease && !F_Mem_Disp )
 	{
+        Auto_TurnOff_Time_Sel();
 		uKeyRelease.bits.OKeyRelease = 0;
 		F_MemNo_Disp = 0;		//清记忆序号显示刷新标志位
 		F_Mem_Disp = 1;
@@ -143,9 +149,12 @@ static void Disp_MemNo(void)
 		g_MemCount--;
 		i = g_MemTotalNo - g_MemCount;
 
-		//显示记忆序号
-		F_DispNtc_Time_Date_En = Disable;
 		Clr_Disp();
+
+        #if Func_Ble
+		if( !Port_Ble_Link && (eTestmode_num == Foreheadmode || eTestmode_num == Objectmode))
+			lcd_ble_en();//防止连接上之后进入记忆模式蓝牙符号丢失
+		#endif
 
 		#if Second_LVD == 1
             /*防止二级电压闪烁*/ 
@@ -168,7 +177,7 @@ static void Disp_MemNo(void)
 		lcd15 = DispTable[ j ];
 		lcd_mem_en();	//M点亮
 		// Disp_ModeSign();
-		Disp_Unit();
+		// Disp_Unit();
 
 		#if Have_Voice_Func
 			Disp_VoiceSign();
@@ -236,10 +245,6 @@ static int16 Disp_Mem(void)
 
 		//显示记忆值
 		g_50ms_Count = DispTime_Init;	//循环显示时间、日期、ntc计时器赋初值
-		if( eTestmode_num != Insptectmode )
-		{
-			F_DispNtc_Time_Date_En = Enable;
-		}
 		L_Temp = CToF(L_Temp);
 		if( eTestmode_num == Insptectmode )
 			Disp_Temp(1,1,uSetFlag.bits.Unit,L_Temp);	//显示温度
@@ -269,6 +274,7 @@ static int16 Disp_Mem(void)
 				g_MemNo = MemMaxArray;
 			}
 		}
+        Disp_Unit();
 	}
 	return L_Temp;
 }

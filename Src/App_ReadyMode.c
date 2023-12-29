@@ -10,9 +10,6 @@
 #include "Include.h"
 
 eReadyModeTask eReadyTask_Sta;
-
-bit F_FirstBroadcast = 0;	//Ê×´Î¿ª»ú²¥±¨cleanÓïÒô
-
 /*************** ¹ØÓÚ±¾³ÌĞòµÄËµÃ÷ *******************
 ĞŞ¸ÄÇ°Çë×ĞÏ¸ÔÄ¶Á£¡£¡£¡
 1¡¢´íÎóÑ¶Ï¢¹æÔò£º
@@ -40,49 +37,44 @@ Er2>Er6>Er1>Lo=Hi=Er3=Er4£¬ÕâĞ©´íÎó¿ÉÄÜ»áÍ¬Ê±²úÉú£¬µ«Í¬Ê±Ö»»áÏÔÊ¾ÓÅÏÈÈ¨¸ßµÄ´íÎó£
 
 void App_ReadyMode(void)
 {
+	App_ReadyModeTKeyProcess();
+	App_ReadyModeOKeyProcess();
+	App_ReadyModeMKeyProcess();
+    Disp_Unit();	//ÏÔÊ¾µ¥Î»
+	Disp_VoiceSign();
+    Disp_ModeSign();	//ÏÔÊ¾Ä£Ê½·ûºÅ
+	Cal_Inspect_Detect();                  //°ó¶¨¼ì²âÄ£Ê½¡¢Ğ£×¼Ä£Ê½ÅĞ¶Ï
 	switch( eReadyTask_Sta )
 	{
 		static uint8 Far_Count=0;			//¾àÀë¹ıÔ¶¼ÆÊ±
 		//³õÊ¼»¯
 		case Ready_Init:
-  			Clr_Disp();
-			Disp_Ready();	//Ê×´Î¿ª»ú±ØĞëÏÔÊ¾_ _._
-			Disp_Unit();	//ÏÔÊ¾µ¥Î»
 			HalKey_KeyClr();	//Çå³ıËùÓĞ°´¼üĞÅÏ¢
-			F_ReadyOk = 0;		//ÖÃÎ´×¼±¸ºÃ±êÖ¾Î»
-			F_Disp_Ready = 0;	//ÖÃ²»Ë¢ĞÂ_ _._±êÖ¾Î»
-			g_50ms_Count = DispTime_Init;	//Ñ­»·ÏÔÊ¾Ê±¼ä¡¢ÈÕÆÚ¡¢ntc¼ÆÊ±Æ÷¸³³õÖµ
-
-			if( eTestmode_num != Insptectmode )
-			{
-				F_DispNtc_Time_Date_En = 1;		//Ê¹ÄÜÏÔÊ¾»·ÎÂ¡¢ÈÕÆÚ¡¢Ê±¼ä
-			}
-
 			Far_Count = 0;
-			#if Func_Ble
-				F_Ble_En = Enable;		//¿ªÆôÀ¶ÑÀ
-			#endif
-
-			eReadyTask_Sta = Ready_WaitReady;
+            g_50ms_Count = DispTime_Init;	//Ñ­»·ÏÔÊ¾Ê±¼ä¡¢ÈÕÆÚ¡¢ntc¼ÆÊ±Æ÷¸³³õÖµ
+            Disp_Time_Date_Ambient();
+			eReadyTask_Sta = Ready_Refresh;
 			break;
+
+		case Ready_Refresh:     //ĞèÒª¸úĞÂÊ±µÄÏÔÊ¾
+            Clr_Disp888();
+			Disp_Ready();	//Ê×´Î¿ª»ú±ØĞëÏÔÊ¾_ _._
+            eReadyTask_Sta = Ready_WaitReady;
+            break;
+
+		case Ready_NoRefresh:     //²»ĞèÒª¸úĞÂÊ±µÄÏÔÊ¾
+            eReadyTask_Sta = Ready_WaitReady;
+            break;
 
 		//µÈ´ı¾ÍĞ÷×´Ì¬¸üĞÂÏÔÊ¾
 		case Ready_WaitReady:
-			//ÅĞ¶ÏÊÇ·ñ¸üĞÂÏÔÊ¾
-			if( F_Disp_Ready )
-			{
-				Disp_Ready();
-				F_Disp_Ready = 0;							//ÏÔÊ¾_ _._Çå0£¬ÒÔ±ã·¢Éú´íÎóÖØĞÂµÈ´ı5s						//ÉèÖÃ×Ô¶¯¹Ø»úÊ±¼ä
-			}
-			Disp_Unit();									//ÏÔÊ¾µ¥Î»
-			Disp_ModeSign();							//ÏÔÊ¾Ä£Ê½·ûºÅ
-
+            Auto_TurnOff_Time_Sel();
 			eReadyTask_Sta = Ready_ReadyOk;					//µ±×¼±¸ºÃ£¬²Å¿ÉÒÔÌøµ½Ready_ReadyOk
 			break;
 
-		//ÒÑ¾ÍĞ÷×´Ì¬
+				//ÒÑ¾ÍĞ÷×´Ì¬
 		case Ready_ReadyOk:
-			F_ReadyOk = 1;									//ÖÃÒÑ×¼±¸ºÃ±êÖ¾Î»
+            uStaFlag.bits.Fever = 0;
 			break;
 
 		//¾àÀë¼ì²â×ÓÈÎÎñ
@@ -123,13 +115,83 @@ void App_ReadyMode(void)
 								 
 			break;
 
+		case Ready_DisEr2:
+            Er2_Display_Sound(RUN);       //Er1µÄÉùÒôºÍÏÔÊ¾
+        	break;
+
 		default:
 			break;
 	}
+}
 
-	//ÓĞ´íÎóÌø×ªµ½±¨´íÄ£Ê½£» 
-	if( uErrFlag.g_ErrFlag )
-	{
-		eMain_Task = Task_Errmode;
-	}
+
+/**************************************************************************
+º¯ÊıÃû³Æ£º	void Er2_Display_Sound(bit cmd)
+º¯Êı¹¦ÄÜ£º	Er2´íÎóµÄ·äÃùºÍÏÔÊ¾
+ÊäÈë²ÎÊı£º	cmd->   0£ºÔËĞĞ·äÃùºÍµÈ´ı»Ö¸´   1£º¸´Î»Er2´íÎó
+Êä³ö²ÎÊı£º	ÎŞ
+·µ»ØÖµ  £º	ÎŞ
+Õ¼ÓÃ¿Õ¼ä£º	TBD
+**************************************************************************/
+void Er2_Display_Sound(bit cmd)
+{
+    static uint8 Er2_First_Enter = 0;      //×¢Òâ¸Ã±êÖ¾ĞèÒªÔÚ¹Ø»úÊ±ÇåÁã£¬·ñÔòÔÚ±¨Er2Ê±¹Ø»ú£¬¿ª»úºóµÚÒ»´Î³öÏÖEr2Ê±Ã»ÓĞ·äÃù¡£
+    if(cmd == RESET)
+    {
+        Er2_First_Enter = 0;             //ÌáÇ°ÍË³öº¯Êı£¬·ÀÖ¹ÔÚÇåÁã¸Ã±êÖ¾Î»Ê±»á·äÃù¡£
+        goto END;                         //Ê¹ÓÃÌø×ªÓï¾äÌøµ½º¯ÊıÄ©Î²£¬¸´Î»³ÌĞòÊ±·äÃù
+    }
+    Disp_ErrMsg();		//ÏÔÊ¾´íÎó´úÂë
+    if(Er2_First_Enter == 0)
+    {
+        Er2_First_Enter = 1;
+        Auto_TurnOff_Time_Sel();
+        /*********************************************************************************************************
+        *¼ÓÉÏÕâ¸öÊÇÒòÎª¿ª»úÈ«ÏÔºóĞèÒªÇåÆÁ£¬Er2ÊÇ10ms¼ì²â¡£Ê±¼ä¡¢À¶ÑÀÊÇ50msË¢ĞÂ¡£Er2»á±ÈÊ±¼äË¢ĞÂÏÈ·¢Éú
+        *²»¼ÓÉÏÕâĞ©µÄ»°¾Í»áµ¼ÖÂ¿ª»úÏÔÊ¾Er2µÄÊ±ºòÊ±¼ä¡¢À¶ÑÀ¡¢µç³Ø·ûºÅµÄÏÔÊ¾ÖÍºó
+        *********************************************************************************************************/
+        lcd_mem_clr();
+		if(eTestmode_num != Insptectmode)
+		{
+	        // #if Func_Ble
+	        //     lcd_ble_en();         //¿ªÆôÀ¶ÑÀ
+	        // #endif
+	        LVD_Display();
+            g_50ms_Count = DispTime_Init;	//Ñ­»·ÏÔÊ¾Ê±¼ä¡¢ÈÕÆÚ¡¢ntc¼ÆÊ±Æ÷¸³³õÖµ
+	        Disp_Time_Date_Ambient();
+		}
+        /******************************************************************************************************/
+        if( uSetFlag.bits.VoiceEnable == 1 )
+        {
+			#if Have_Voice_Func
+				PlayStatueParam(2 , 0 , 0);
+				g_DiDo = uErrFlag.g_ErrFlag;
+				PlayStatueParam(1 , Play_Errmsg,0);
+			#else
+				BZ_Beep125();
+				BZ_Beep125();
+				BZ_Beep125();
+				BZ_Beep125();
+			#endif
+        }
+    }
+    else
+    {
+        if(uErrFlag.bits.Er2 == 0)
+        {
+            Er2_First_Enter = 0;
+            if( uSetFlag.bits.VoiceEnable )	//Èç¹û¿ªÁËÉùÒô
+            {
+                #if Have_Voice_Func
+                    PlayStatueParam(2 , 0 , 0);
+                    PlayStatueParam(1 , Play_Di,0);
+                #else
+                    BZ_Beep50();
+                    BZ_Beep50();		//·äÃù2Éù
+                #endif								
+            }
+            eReadyTask_Sta = Ready_Refresh;         //Er2»Ö¸´£¬¸üĞÂÏÔÊ¾
+        }
+    }
+END: ;        //Ìø×ªµ½´Ë´¦¡£½áÊø³ÌĞò
 }

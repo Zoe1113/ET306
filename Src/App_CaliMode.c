@@ -33,6 +33,7 @@ void App_CaliMode(void)
 	{
 		//显示Ab后，显示当前环境温度
 		case Cali_Ntc:
+            uSetFlag.bits.Unit = Unit_C;	//默认C单位
 			LED_CloseAll();
 			Disp_Ab();
 			Tone_Init();

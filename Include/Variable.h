@@ -35,11 +35,6 @@
 #define Forehead_Central_Offset         1  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
 #define Ear_Forehead_Temple_Offset         2  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
 #define Ear_Forehead_Central_Offset         3  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
-#if Forehead_Contact == 0   //表示非接触
-    #define ForeheadOffset         Forehead_Central_Offset   //Forehead_Central_Offset 
-#else                       //接触
-    #define ForeheadOffset         Forehead_Temple_Offset   //Forehead_Central_Offset 
-#endif
 
 #define Soft_Code 744
 
@@ -272,6 +267,12 @@
 	#define Distence_En 1     			//1:开启测距功能   0：关闭测距功能
 	#define nation 0     				//1:国外   0：国内
 	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
+#endif
+
+#if Forehead_Contact == 0   //表示非接触
+    #define ForeheadOffset         Forehead_Central_Offset   //Forehead_Central_Offset 
+#else                       //接触
+    #define ForeheadOffset         Forehead_Temple_Offset   //Forehead_Central_Offset 
 #endif
 
 //增加程序命令宏

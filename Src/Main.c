@@ -34,7 +34,6 @@ void main(void)
 	SysClk_Init();
 	GPIO_Init();//IO口设置
 	Lcd_Init();	//Lcd设置
-	CF_Check();	//单位状态确认
 	TimeAndMode_Set();
 	eTestmode_num = Foreheadmode;	//默认额温模式
 

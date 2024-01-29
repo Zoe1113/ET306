@@ -471,6 +471,7 @@ uint8 App_Upload_Temperature(void)
 	static uint8 i = 1;
 	static uint8 L_datalenth = Index_data;		//计算数组的数据段标号
 	uint16 L_Temp;
+    uint8 ble_HourMen, ble_MinuteMen, ble_MonthMen, ble_DayMen, ble_YearMen;
 
 	if(F_Ble_FirstEnter == 0)
 	{
@@ -492,66 +493,66 @@ uint8 App_Upload_Temperature(void)
 
 		L_MemAdd += (L_MemNo - 1) * 7;  
 
-		//获取温度
-		I2C_masterInit();
-		L_Temp = I2C_Random_R(L_MemAdd);
-		L_Temp = L_Temp << 8;
-		L_MemAdd++;
-		L_Temp |= I2C_Random_R(L_MemAdd);
-		//获取时
-		L_MemAdd++;
-		g_HourMem = I2C_Random_R(L_MemAdd);
-		//获取分
-		L_MemAdd++;
-		g_MinuteMem = I2C_Random_R(L_MemAdd);
-		//获取月
-		L_MemAdd++;
-		g_MonthMem = I2C_Random_R(L_MemAdd);
-		//获取日
-		L_MemAdd++;
-		g_DayMem = I2C_Random_R(L_MemAdd);
-		//获取年
-		L_MemAdd++;
-		g_YearMem = I2C_Random_R(L_MemAdd);		//只传20xx-2000后的值
-		I2C_Disable();
+        //获取温度
+        I2C_masterInit();
+        L_Temp = I2C_Random_R(L_MemAdd);
+        L_Temp = L_Temp << 8;
+        L_MemAdd++;
+        L_Temp |= I2C_Random_R(L_MemAdd);
+        //获取时
+        L_MemAdd++;
+        ble_HourMen = I2C_Random_R(L_MemAdd);
+        //获取分
+        L_MemAdd++;
+        ble_MinuteMen = I2C_Random_R(L_MemAdd);
+        //获取月
+        L_MemAdd++;
+        ble_MonthMen = I2C_Random_R(L_MemAdd);
+        //获取日
+        L_MemAdd++;
+        ble_DayMen = I2C_Random_R(L_MemAdd);
+        //获取年
+        L_MemAdd++;
+        ble_YearMen = I2C_Random_R(L_MemAdd);		//只传20xx-2000后的值
+        I2C_Disable();
 
-		//测量部位
-		if( (g_MonthMem & 0x20) == 0x20 )		//耳温
-		{
-			g_Ble_TxData[L_datalenth++] = 0x01;
-			L_Checksum += 0x01;
-		}
-		else if( (g_MonthMem & 0x40) == 0x40 )	//额温
-		{
-			g_Ble_TxData[L_datalenth++] = 0x02;
-			L_Checksum += 0x02;
-		}
-		else
-		{
-			g_Ble_TxData[L_datalenth++] = 0x03;	//物温
-			L_Checksum += 0x03;
-		}
+        //测量部位
+        if( (ble_MonthMen & 0x20) == 0x20 )		//耳温
+        {
+            g_Ble_TxData[L_datalenth++] = 0x01;
+            L_Checksum += 0x01;
+        }
+        else if( (ble_MonthMen & 0x40) == 0x40 )	//额温
+        {
+            g_Ble_TxData[L_datalenth++] = 0x02;
+            L_Checksum += 0x02;
+        }
+        else
+        {
+            g_Ble_TxData[L_datalenth++] = 0x03;	//物温
+            L_Checksum += 0x03;
+        }
 
-		//华氏第7位置1
-		if( uSetFlag.bits.Unit )
-		{
-			L_Temp |= 0x8000;
-		}
+        //华氏第7位置1
+        if( uSetFlag.bits.Unit )
+        {
+            L_Temp |= 0x8000;
+        }
 
-		g_Ble_TxData[L_datalenth++] = L_Temp >> 8;
-		L_Checksum += L_Temp >> 8;
-		g_Ble_TxData[L_datalenth++] = L_Temp;
-		L_Checksum += L_Temp;
-		g_Ble_TxData[L_datalenth++] = g_YearMem;
-		L_Checksum += g_YearMem;
-		g_Ble_TxData[L_datalenth++] = g_MonthMem & 0x0F;
-		L_Checksum += g_MonthMem & 0x0F;
-		g_Ble_TxData[L_datalenth++] = g_DayMem;
-		L_Checksum += g_DayMem;
-		g_Ble_TxData[L_datalenth++] = g_HourMem;
-		L_Checksum += g_HourMem;
-		g_Ble_TxData[L_datalenth++] = g_MinuteMem;
-		L_Checksum += g_MinuteMem;
+        g_Ble_TxData[L_datalenth++] = L_Temp >> 8;
+        L_Checksum += L_Temp >> 8;
+        g_Ble_TxData[L_datalenth++] = L_Temp;
+        L_Checksum += L_Temp;
+        g_Ble_TxData[L_datalenth++] = ble_YearMen;
+        L_Checksum += ble_YearMen;
+        g_Ble_TxData[L_datalenth++] = ble_MonthMen & 0x0F;
+        L_Checksum += ble_MonthMen & 0x0F;
+        g_Ble_TxData[L_datalenth++] = ble_DayMen;
+        L_Checksum += ble_DayMen;
+        g_Ble_TxData[L_datalenth++] = ble_HourMen;
+        L_Checksum += ble_HourMen;
+        g_Ble_TxData[L_datalenth++] = ble_MinuteMen;
+        L_Checksum += ble_MinuteMen;
 
 		//计算下个查询地址
 		L_MemNo --;

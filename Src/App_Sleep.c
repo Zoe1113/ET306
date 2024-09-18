@@ -25,6 +25,7 @@ void App_Sleep(void)
 			if( eTestmode_num == Insptectmode )
 			{
 				eTestmode_num = Foreheadmode;
+                TimeAndMode_Set();
 				CF_Check();
                 Clr_All_Memory();
 			}
@@ -118,6 +119,9 @@ void App_Sleep(void)
 
 		//完全关机状态
 		case Sleep_true:
+            #if Distence_En
+                LTR553_DisInit();
+            #endif
 			Drv_UartTX_Disable();	//关UART功能
 			I2C_Disable();		//关I2C
 			GPIO_PowerDown();	//IO口省电设置

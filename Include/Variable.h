@@ -24,12 +24,12 @@
 	#define Adc_PGA_Gain	PGA_x32
 #endif
 /***********************************************/
-#define Soft_Internal_Version 12 //对内程序版本
+#define Soft_Internal_Version 13 //对内程序版本
 #define Soft_External_Version 11 //对外程序版本
 #define Ble_Name 306	//型号名（不可超过4字节）
 #define Func_debug 0 	//1：开启debug测试，0：未开启debug测试
 #define ET_FT 1 	//0:耳温枪，1:额温枪，2：耳额温             //ET_FT定义为1时，必须再加Distence_En的宏定义
-#define OffsetTable2open 0   //0:关闭第二张黑体表格   1:打开第二张黑体表格   程序空间不够关闭，空间足够必须打开
+#define OffsetTable2open 1   //0:关闭第二张黑体表格   1:打开第二张黑体表格   程序空间不够关闭，空间足够必须打开
 #define ParamModif         1  //0:关闭后门调参节约空间   1:打开后门调参   程序空间不够关闭，空间足够必须打开
 #define Forehead_Temple_Offset         0  //额温补偿部位为太阳穴(接触非接触) 
 #define Forehead_Central_Offset         1  //0:额温补偿部位为太阳穴   1:额温补偿部位为额头中央   ，测量部位为太阳穴时是接触的，测量部位为额头时是非接触的 
@@ -131,7 +131,7 @@
 #define Second_LVD 1					//0:一级电压 1：二级电压
 #define Have_Voice_Func 1				//是否开启语音功能
 #define Voice_Lang 1					//1:英文，0：中文
-#define Have_VoiceLang_Change 1			//0:无语种切换，1：有语种切换
+#define Have_VoiceLang_Change 0			//0:无语种切换，1：有语种切换
 #define Have_Ntc_Fun 0					//是否有环温功能选项，0：无环温功能，1：有环温功能
 #define Distence_En 1					//1:开启测距功能   0：关闭测距功能
 #define nation 1						//1:国外   0：国内
@@ -168,6 +168,22 @@
 	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
 	#define nation 1     				//1:国外   0：国内
 	#define Electricity_poweroff 0		//0:上电不自动关机，并进入设置态； 1.上电自动关机
+#endif
+
+#if Soft_Code == 516		// 三色背光、上电不进设置态
+	#define Func_Ble 0					//蓝牙功能开启（0未开启，1开启）
+	#define Forehead_Contact 0			//0表示非接触，1表示接触
+	#define Forehead_Measure_Method 1	//0：3s测量，1：1s长按保持
+	#define Func_Obj 1					//0：无物温功能，1：有物温功能
+	#define Func_3color	1				//1：开启3色背光，0：无背光或单色背光
+	#define Second_LVD 1		        //0:一级电压 1：二级电压
+	#define Have_Voice_Func 0    		//是否开启语音功能
+	#define Voice_Lang 1				//1:英文，0：中文
+	#define Have_VoiceLang_Change 0		//0:无语种切换，1：有语种切换
+	#define Have_Ntc_Fun 0				//是否有环温功能选项，0：无环温功能，1：有环温功能
+	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
+	#define nation 1     				//1:国外   0：国内
+	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
 #endif
 
 /***********************国内程序************************/

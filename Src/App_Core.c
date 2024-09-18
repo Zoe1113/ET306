@@ -155,7 +155,7 @@ uint8 Adc_Filter( int16 *ptr, uint8 length )
 			l_UnstableCount	=0;	                                        //清楚不稳定系数
 		}
 		i++;                       										//指针自加
-
+        l_AdcSum = ptr[i];						//取数组首笔数据
 	}
 
 #if ZCF_debug	
@@ -287,6 +287,61 @@ void Get_Forehead_Tp( int16 L_buf )
 	}
 }
 
+/**************************************************************************
+函数名称：	void Get_Forehead_Tp( int16 L_buf )
+函数功能：	获取额温tp count
+输入参数：	g_AdcData
+输出参数：	Forehead_array[]
+返回值  ：	无
+占用空间：	TBD
+备    注：	保密
+**************************************************************************/
+uint8 Remove_Tp_Max_Min( int16 *ptr, uint8 length )
+{
+	uint8 i=0, j;
+	uint8 Maxi, Mini;
+	Maxi = 0;
+	Mini = 0;
+	for( i = 1; i < length; i++)
+	{
+        if(ptr[Maxi]<ptr[i])
+			Maxi=i;
+        else if(ptr[Mini]>ptr[i])
+			Mini=i;
+	}
+	j = 0;
+    for( i = 0; i< length; i++ )
+	{
+        if(i!=Maxi && i!=Mini)
+            ptr[j++]=ptr[i];
+	}
+	return j;
+}
+
+
+/**************************************************************************
+函数名称：	int16 Get_Forehead_Tp_Max_Avg(uint8 length)
+函数功能：	获取额温tp最大值平均值
+输入参数：	Forehead_array[]、Num（平均值个数，最大不可超过数组个数ArrayNum_Max）
+输出参数：	L_buf（最大值平均值）
+返回值  ：	L_buf（最大值平均值）
+占用空间：	TBD
+备    注：	保密
+**************************************************************************/
+int16 Get_Forehead_Tp_Avg(uint8 length)
+{
+	uint8 i;
+	int16 L_buf = 0x8000;	//赋最小初值
+	int32 L_Sum = 0;
+
+	//找出最大值0.2℃范围内所有Adc并求平均值
+	for( i=0; i<length; i++ )
+	{
+		L_Sum += Forehead_array[i];
+	}
+	L_buf = L_Sum/length;
+	return L_buf;
+}
 /**************************************************************************
 函数名称：	int16 Get_Forehead_Tp_Max_Avg(uint8 length)
 函数功能：	获取额温tp最大值平均值

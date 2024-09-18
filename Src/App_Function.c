@@ -172,14 +172,18 @@ int16 CToF(int16 L_Temp)
 	if( uSetFlag.bits.Unit )
 	{
 		if( L_Temp < 0 )
-		{
+		{   
+            //计算方法：F =  32 - C*2 + C*0.2
 			L_Temp = labs(L_Temp);
-			L_Temp = L_Temp*1.8;
+			L_Temp = L_Temp << 1;
+			L_Temp = L_Temp - L_Temp/10;
 			L_Temp = 0x0C80 - L_Temp;
 		}
 		else
 		{
-			L_Temp = L_Temp*1.8;
+            //计算方法：F = C*2 - C*0.2 +32
+			L_Temp = L_Temp << 1; //C*2
+			L_Temp = L_Temp - (L_Temp + 9)/10; //(L_Temp + 9)/10是C*0.2,加9是为了保证小数点第二位数值正确
 			L_Temp += 0x0C80;
 		}
 	}

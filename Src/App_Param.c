@@ -73,9 +73,13 @@ void Param_Init(void)
 
 	//仅带语音款适用
 #if Have_Voice_Func
-	I2C_Byte_W(I2C_Add_Voice, lang_En);		//语音款需要（默认英文）
-	Delay1ms(5);
-#endif
+		#if Voice_Lang == 0
+			I2C_Byte_W(I2C_Add_Voice, lang_Ch);		//保存当前语音语言
+		#else
+			I2C_Byte_W(I2C_Add_Voice, lang_En);		//保存当前语音语言
+		#endif
+		Delay1ms(5);
+	#endif
 
 //耳温计适用
 #if ET_FT !=1

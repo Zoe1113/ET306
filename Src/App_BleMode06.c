@@ -30,6 +30,7 @@ uint8 g_Ble_RxData[DataLenth];		//蓝牙接收数据缓冲区
 uint8 g_Ble_RxData_Buf[DataLenth];	//蓝牙接收数据缓冲区备份区
 uint8 g_Ble_TxData[250];	//蓝牙发送数据缓冲区（最大30组记忆*8byte + 10 byte = 250byte）
 uint8 Ble_Waittostart;      //等待重连的延时
+bit F_BleTimeReceivedSuccess; //蓝牙时间接收成功
 
 void App_BleMode(void)
 {
@@ -46,6 +47,7 @@ void App_BleMode(void)
 				Port_Ble_En = 1;		//使能蓝牙
 				Drv_UartTX_Init();		//使能UART
 				Drv_UartRX_Init();
+                F_BleTimeReceivedSuccess = 0;
 				g_ble_timeout = 0;
 				g_ble_ack_timeout = 0;
 				F_Ble_Blink = Enable;	//开启蓝牙标志闪烁
@@ -126,6 +128,12 @@ void App_BleMode(void)
 			if( Port_Ble_Link )
 			{
 				eBle_Sta = Ble_LinkErr;
+			}
+            //蓝牙连接成功，但没有时间同步；不发送本次数据，跳转到时间同步
+			if(!Port_Ble_Link && !F_BleTimeReceivedSuccess)
+			{
+				eBle_Sta = Ble_Advertising;
+				break;
 			}
 			//如连接成功等待空闲，则上传数据，否则等待空闲
 			if( !Port_Ble_Busy )
@@ -242,6 +250,7 @@ uint8 Uart_Receive_Event(void)
 				g_Day = g_Ble_RxData_Buf[Index_data + 2];
 				g_Hour = g_Ble_RxData_Buf[Index_data + 3];
 				g_Minute = g_Ble_RxData_Buf[Index_data + 4];
+                F_BleTimeReceivedSuccess = 1; //时间同步成功
 				g_Second = 0;
 				eBle_Sta = Ble_Idle;
 				break;

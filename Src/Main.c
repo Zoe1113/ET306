@@ -35,6 +35,7 @@ void main(void)
 	GPIO_Init();//IO口设置
 	Lcd_Init();	//Lcd设置
 	TimeAndMode_Set();
+    CF_Check();	//单位状态确认
 	eTestmode_num = Foreheadmode;	//默认额温模式
 
 	//低电压检测
@@ -50,17 +51,29 @@ void main(void)
 		lcd_bat_en();
 		eMain_Task = Task_InitMode;
 		eInitTask_Sta = Init_Err;
+        uKeyRelease.bits.OKeyRelease = 1;
 		eSleepTask_Sta = Sleep_false;
+        while(!Port_On)
+        {
+            WDTR = 0x5A;        // Clear WDTR Dog
+        }
+        uKeyPress.bits.OKeyPress = 0;
 	}
 	else
 	{
-		//上电是否进入设置态
-		#if Electricity_poweroff == 0
-			eMain_Task = Task_Setmode;
-		#else
-			eMain_Task = Task_Sleepmode;
-			eSleepTask_Sta = Sleep_true;
-		#endif 
+        //国内程序上电进入待测量态
+        #if nation == 0
+            eMain_Task = Task_InitMode;
+            eInitTask_Sta = Init_Set;
+        #else
+            //上电是否进入设置态
+            #if Electricity_poweroff == 0
+                eMain_Task = Task_Setmode;
+            #else
+                eMain_Task = Task_Sleepmode;
+                eSleepTask_Sta = Sleep_true;
+            #endif 
+        #endif
 	}
 	
 	Parm_AutoCheck();
@@ -112,9 +125,6 @@ void main(void)
 			//扫描按键状态
 			HalKey_KeyScan();
 
-			// //具体按键处理
-			// App_KeyProcess();
-
 			//三色背光
 			if( F_LED_Enable )
 				Light_RGB();
@@ -126,7 +136,6 @@ void main(void)
 			}
 
 			//自动关机
-			// if (eMain_Task == Task_Memorymode || eMain_Task == Task_ReadyMode || eMain_Task == Task_Setmode || eMain_Task == Task_InitMode || eMain_Task == Task_Unitmode)
             if (eMain_Task != Task_Testingmode || eMain_Task != Task_Calimode || eMain_Task != Task_Discali || eMain_Task != Task_BondTestmode ) /* 校准模式和绑定模式以及测量模式不会自动关机 */
 				Auto_TurnOff();
 		}
@@ -175,7 +184,11 @@ void main(void)
 			#if Second_LVD == 1
 				/*低电压显示*/
 				/*初始化时不进行低电压符号操作*/
+                #if ParamModif
+                if( eMain_Task == Task_InitMode || eMain_Task == Task_BondTestmode || eMain_Task == Task_Calimode || eMain_Task == Task_Discali || eMain_Task == Task_ParamModifymode)
+                #else
 				if( eMain_Task == Task_InitMode || eMain_Task == Task_BondTestmode || eMain_Task == Task_Calimode || eMain_Task == Task_Discali)
+                #endif
 				{
 				}
 				/*设置和关机时不显示低电压符号*/

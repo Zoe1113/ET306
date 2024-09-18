@@ -112,7 +112,7 @@ void App_InitMode(void)
 		//错误处理
 		case Init_Err:
 			//等待关机
-			if ( /*uKeyPress.bits.OKeyPress & */uKeyRelease.bits.OKeyRelease )
+			if ( uKeyPress.bits.OKeyPress && uKeyRelease.bits.OKeyRelease )
 			{
 				eInitTask_Sta = Init_Set;	//将当前状态设置为初始状态
 				eMain_Task = Task_Sleepmode;
@@ -208,9 +208,8 @@ void TimeAndMode_Set(void)
 	g_Year = Default_Year;
 	g_Second = 0;
 	uSetFlag.bits.TimeFormat = TimeFormat_24H;	//默认24小时制
-	// uSetFlag.bits.Unit = Unit_C;	//默认C单位
-	// uSetFlag.bits.Unit_Change = Unit_Change_En;	//默认单位可切换
-    CF_Check();	//单位状态确认
+	uSetFlag.bits.Unit = Unit_C;	//默认C单位
+	uSetFlag.bits.Unit_Change = Unit_Change_En;	//默认单位可切换
 	uSetFlag.bits.VoiceEnable = Enable;	//默认开启语音
 	uSetFlag.bits.BleEnable = Enable;
 }

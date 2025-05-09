@@ -484,6 +484,7 @@ uint8 App_Upload_Temperature(void)
 
 	if(F_Ble_FirstEnter == 0)
 	{
+        i = 1;
 		//读取总记录号和记忆号的EEPROM存放地址（注意耳温、额温、物温不是每款都有）
 		L_MemAdd = I2C_Add_EarMem;   //记忆混存，直接读取改地址作为开始地址就可 
 		I2C_masterInit();

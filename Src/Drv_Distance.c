@@ -85,8 +85,8 @@ Command = 0x03 // Interrupt is Active Low and both ALS and PS can trigger
 // For Active High Interrupt, ONLY ALS trigger, Command = 0x06
 // For Active High Interrupt, ONLY PS trigger, Command = 0x05
 */   
-    I2C_DIS_W(0x8F,0x05);   
-    Delay50us(1000);     
+    // I2C_DIS_W(0x8F,0x05);   
+    // Delay50us(1000);     
 
 /*
     PS Threshold Registers
@@ -111,11 +111,11 @@ Command = 0x03 // Interrupt is Active Low and both ALS and PS can trigger
     WriteByte(Slave_Addr, PS_Low_Threshold_Reg_0, Data0)
     WriteByte(Slave_Addr, PS_Low_Threshold_Reg_1, Data1)
 */  
-    Compare_Dat = 100;
-    I2C_DIS_W( 0x92,100);     //  低位
-    Delay50us(10);   
-    I2C_DIS_W( 0x93,0);    //  高字??
-    Delay50us(10);  
+    // Compare_Dat = 100;
+    // I2C_DIS_W( 0x92,100);     //  低位
+    // Delay50us(10);   
+    // I2C_DIS_W( 0x93,0);    //  高字??
+    // Delay50us(10);  
 
 }
 

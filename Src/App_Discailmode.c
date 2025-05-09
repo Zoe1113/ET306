@@ -47,7 +47,7 @@ void App_Discali(void)
 			LTR553_DisInit();
 			Delay10ms(100);
 			//有错直接跳到错误处理状态
-			if(( g_Distance<50 ) || ( g_Distance>1500 ) )
+			if(( g_Distance<50 ) || ( g_Distance>1800 ) )
 			{
 				Clr_Disp();
 				Disp_ErN(9);

@@ -193,6 +193,7 @@ void App_ReadyModeMKeyProcess(void)
                         lcd_forehead_clr();	//清除额温标志
                         lcd_obj_en();		//清除物温标志					
                     }
+                    Disp_Ready();	//首次开机必须显示_ _._
                     //切换模式，各标志位初始化
                     Adc_Channel_Init(TPTONTC);		//重新采集ntc
                     F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位

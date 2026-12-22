@@ -339,7 +339,8 @@ uint8 S_Adc_Stable(void)
 **************************************************************************/
 uint8 S_Adjust(void)
 {
-	uint16 a,b,c;
+	uint16 b,c;
+    int16 a;
 
 	//37理论值-(校正时NTC对应TP相对25的0000电压差)
 	a =  g_Table37C - g_Cali25TP;
@@ -356,7 +357,11 @@ uint8 S_Adjust(void)
 
 	//41相对37的发射率偏差大于0.2℃，此次校准数据有误
 	//表示41相对37校准值差值小于100count，此次校准数据有误
+    #if Sensor == B5F55
+    if ( a > 0x43 || c < 100 )
+    #else
 	if ( a > 0x1F || c < 100 )
+    #endif
 	{
 		return 1;
 	}

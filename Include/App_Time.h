@@ -6,7 +6,12 @@
 #define CountDown_3s	150		//g_5ms_Count=3s/20ms=150;（20ms时基）
 #define CountDown_500ms	5		//g_5ms_Count=100ms/20ms=5;（20ms时基）
 #define CountDown_6min 	18000	//6min自动关机计时器（20ms时基）
+
+#if Func_Exhibition == 0
 #define CountDown_1min 	3000	//1min自动关机计时器（20ms时基）
+#else
+#define CountDown_1min 	90000	//30min自动关机计时器（20ms时基）
+#endif
 
 typedef enum
 {
@@ -33,7 +38,11 @@ extern uint8 g_20ms_Count;
 extern uint8 g_300ms_Count;	//300ms计数器
 extern uint8 g_5s_Count;
 extern uint8 g_3s_Count;
+#if Func_Exhibition == 0
 extern uint16 g_AutoTurnOff_Count;
+#else
+extern uint32 g_AutoTurnOff_Count;
+#endif
 
 extern eDispTime g_50ms_Count;
 

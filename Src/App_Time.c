@@ -26,7 +26,11 @@ uint8 g_300ms_Count;	//300ms计数器
 uint8 g_500ms_Count;	//500ms计数器
 uint8 g_3s_Count;		//3s计数器
 uint8 g_5s_Count;		//5s计数器
+#if Func_Exhibition == 0
 uint16 g_AutoTurnOff_Count;	//自动关机计数器
+#else
+uint32 g_AutoTurnOff_Count;	//自动关机计数器
+#endif
 
 //每月最大日期数表格
 const uint8 __ROM MonthTable[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
@@ -127,7 +131,11 @@ void Auto_TurnOff(void)
 
 	if (g_AutoTurnOff_Count == 0)
 	{
+#if Func_Exhibition == 0
 		eMain_Task = Task_Sleepmode;
+#else
+        eMain_Task = Task_InitMode;
+#endif
 	}
 }
 

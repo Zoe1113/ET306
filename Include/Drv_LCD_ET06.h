@@ -30,6 +30,26 @@ sfr lcd16 = 0xf10 ;
 #define lcd_pm              0x02        //PM
 #define lcd_timedash        0x08        //time - sign
 #define lcd_point           0x08        //???
+#if LCD_ET06RT
+// HLT84620ZM：奶瓶 P14、房子 P7、额温 P13
+#define lcd_badface         0x08
+#define lcd_smileface       0x01
+#define lcd_forehead        0x08
+#define lcd_obj             0x04
+#define lcd_voice           0x08
+#define lcd_voice_volumn    0x08
+#define lcd_tempsign        0x02
+#if Have_Ntc_Fun && !Func_Ble
+#define lcd_ambient_en()    { lcd9 |= lcd_tempsign; }
+#define lcd_ambient_clr()   { lcd9 &= ~lcd_tempsign; }
+#endif
+#define lcd_badface_en()    { lcd14 |= lcd_badface; }
+#define lcd_badface_clr()   { lcd14 &= ~lcd_badface; }
+#define lcd_voice_en()      { lcd6 |= lcd_voice; }
+#define lcd_voice_clr()     { lcd6 &= ~lcd_voice; }
+#define lcd_voice_volumn_en()  { lcd16 |= lcd_voice_volumn; }
+#define lcd_voice_volumn_clr() { lcd16 &= ~lcd_voice_volumn; }
+#else
 #define lcd_badface         0x08        //????
 #define lcd_smileface       0x08        //????
 #define lcd_forehead        0x02        //??????
@@ -37,12 +57,19 @@ sfr lcd16 = 0xf10 ;
 #define lcd_voice           0x01        //et06
 #define lcd_voice_volumn    0x08        //et06
 #define lcd_tempsign        0x08
-#define lcd_ble             0x08
 
 #if Have_Ntc_Fun && !Func_Ble
 #define lcd_ambient_en()    { lcd6 |= lcd_tempsign; }
 #define lcd_ambient_clr()   { lcd6 &= ~lcd_tempsign; }
 #endif
+#define lcd_badface_en()    { lcd16 |= lcd_badface; }
+#define lcd_badface_clr()   { lcd16 &= ~lcd_badface; }
+#define lcd_voice_en()   { lcd9 |= lcd_voice; }
+#define lcd_voice_clr()     { lcd9 &= ~lcd_voice; }  //et06
+#define lcd_voice_volumn_en()   { lcd14 |= lcd_voice_volumn; }
+#define lcd_voice_volumn_clr()   { lcd14 &= ~lcd_voice_volumn; } //et06
+#endif
+#define lcd_ble             0x08
 
 //显示指定lcd图标
 #define lcd_mem_en()    { lcd8 |= lcd_mem; }	    //M点亮
@@ -53,12 +80,9 @@ sfr lcd16 = 0xf10 ;
 #define lcd_pm_en()     { lcd8 |= lcd_pm; }        //PM
 #define lcd_timedash_en()   { lcd4 |= lcd_timedash; }    //time - sign
 #define lcd_point_en()      { lcd12 |= lcd_point; }
-#define lcd_badface_en()    { lcd16 |= lcd_badface; }
 #define lcd_smileface_en()  { lcd9 |= lcd_smileface; }
 #define lcd_forehead_en()   { lcd9 |= lcd_forehead; }
 #define lcd_obj_en()        { lcd9 |= lcd_obj; }
-#define lcd_voice_en()   { lcd9 |= lcd_voice; }
-#define lcd_voice_volumn_en()   { lcd14 |= lcd_voice_volumn; }
 #define lcd_unit_c_en()     { lcd16 &= 0x08; lcd16 |= 0x05; }
 #define lcd_unit_f_en()     { lcd16 &= 0x08; lcd16 |= 0x06; }
 //#define lcd_tempsign_en()    { lcd6 |= lcd_tempsign; }
@@ -73,12 +97,9 @@ sfr lcd16 = 0xf10 ;
 #define lcd_pm_clr()        { lcd8 &= ~lcd_pm; }   //PM
 #define lcd_timedash_clr()  { lcd4 &= ~lcd_timedash; }   //time - sign
 #define lcd_point_clr()     { lcd12 &= ~lcd_point; }
-#define lcd_badface_clr()   { lcd16 &= ~lcd_badface; }
 #define lcd_smileface_clr() { lcd9 &= ~lcd_smileface; }
 #define lcd_forehead_clr()  { lcd9 &= ~lcd_forehead; }
 #define lcd_obj_clr()       { lcd9 &= ~lcd_obj; }
-#define lcd_voice_clr()     { lcd9 &= ~lcd_voice; }  //et06
-#define lcd_voice_volumn_clr()   { lcd14 &= ~lcd_voice_volumn; } //et06
 #define lcd_unit_c_clr()     { lcd16 &= 0x0A; }
 #define lcd_unit_f_clr()     { lcd16 &= 0x09; }
 //#define lcd_tempsign_clr()    { lcd6 &= ~lcd_tempsign; }

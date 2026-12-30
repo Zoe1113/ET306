@@ -60,6 +60,7 @@
 	#define Distence_En 0     			//1:开启测距功能   0：关闭测距功能
 	#define nation 1     				//1:国外   0：国内
 	#define Electricity_poweroff 1		//0:上电不自动关机，并进入设置态； 1.上电自动关机
+	#define LCD_ET06RT 1				// 0：ET06T 原屏，1：ET06RT 屏
 #endif
 
 #if Soft_Code == 230		// 物温+无背光/绿光+测距，无语音，无蓝牙

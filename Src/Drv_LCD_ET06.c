@@ -255,7 +255,12 @@ void Disp_Temp(bit Point, bit High, bit Unit, int16 Temp)
 	//对于温度来说8.8一定会显示的（当然要考虑校准态AD显示另算）
 	lcd12 = DispTable[ R_LCD3 ] >> 8;
     lcd13 = DispTable[ R_LCD3 ];
+#if LCD_ET06RT
+	// 报警先于温度显示，保留同一段上的哭脸 P16。
+	lcd14 = (lcd14 & lcd_badface) | (DispTable[ R_LCD4 ] >> 8);
+#else
 	lcd14 = DispTable[ R_LCD4 ] >> 8;
+#endif
     lcd15 = DispTable[ R_LCD4 ];
 
 	Disp_VoiceSign();

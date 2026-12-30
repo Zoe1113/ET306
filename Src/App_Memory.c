@@ -60,8 +60,7 @@ void App_Memory(void)
 	if ( uKeyPress.bits.OKeyPress && !F_MemNo_Disp )
 	{
         Auto_TurnOff_Time_Sel();
-		lcd_obj_clr();										//清除物温标志
-		lcd_forehead_clr();									//清除额温标志		
+		Clr_ModeSign();
 		F_MemNo_Disp = 1;		//清记忆值刷新标志位
 		F_Mem_Disp = 0;
 		Disp_MemNo();

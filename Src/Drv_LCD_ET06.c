@@ -433,10 +433,7 @@ void Disp_All(void)
 			lcd_voice_volumn_clr();
 		#endif
 	#endif
-	#if !Have_Ntc_Fun
-//		lcd_tempsign_clr();
-	#endif
-	#if !Func_Ble
+	#if !Func_Ble && !Have_Ntc_Fun
 		lcd_ble_clr();
 	#endif
 
@@ -508,10 +505,14 @@ void Disp_BadFace(void)
 **************************************************************************/
 void Disp_ModeSign(void)
 {
-	lcd_forehead_clr();	//清除额温标志
-	lcd_obj_clr();		//清除物温标志
+	Clr_ModeSign();
 	switch ( eTestmode_num )
 	{
+#if Have_Ntc_Fun && !Func_Ble
+		case Airmode:
+			lcd_ambient_en();
+			break;
+#endif
 		case Foreheadmode:
 			lcd_forehead_en();
 			break;
@@ -537,6 +538,9 @@ void Clr_ModeSign(void)
 {
 	lcd_forehead_clr();	//清除额温标志
 	lcd_obj_clr();		//清除物温标志
+#if Have_Ntc_Fun && !Func_Ble
+	lcd_ambient_clr();
+#endif
 }
 
 /**************************************************************************

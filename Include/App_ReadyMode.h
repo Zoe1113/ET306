@@ -12,6 +12,9 @@ typedef enum
 	Ready_WaitReady ,	//等待就绪处理子任务
     Ready_DistanceCheck,
     Ready_DisEr2,       //显示Er1
+#if Have_Ntc_Fun
+    Ready_DisAir,       //显示环温
+#endif
 }eReadyModeTask;
 
 extern eReadyModeTask eReadyTask_Sta;

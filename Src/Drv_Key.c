@@ -65,6 +65,13 @@ strKey sOnKey, sTestKey, sSetKey, sModeKey;
 **************************************************************************/
 void App_ReadyModeTKeyProcess(void)
 {
+#if Have_Ntc_Fun
+	if( eTestmode_num == Airmode )
+	{
+		uKeyRelease.bits.TKeyRelease = uKeyPress.bits.TKeyPress;
+		return;
+	}
+#endif
 	//测量键处理部分
 	if( uKeyPress.bits.TKeyPress && !uKeyRelease.bits.TKeyRelease && eReadyTask_Sta == Ready_ReadyOk)
 	{
@@ -170,8 +177,13 @@ void App_ReadyModeMKeyProcess(void)
         #endif
 
         #if Func_Obj
-            //按下设置键，耳温、额温互相切换
+			//长按设置键切换测量模式
+			#if Have_Ntc_Fun
+			if( eMain_Task == Task_ReadyMode && (eReadyTask_Sta == Ready_ReadyOk || eReadyTask_Sta == Ready_DisAir) &&
+				(eTestmode_num == Objectmode || eTestmode_num == Foreheadmode || eTestmode_num == Airmode) )
+			#else
             if( (eTestmode_num == Objectmode || eTestmode_num == Foreheadmode) )
+			#endif
             {
                 if( uKeyHold.bits.MKeyHold && !uKeyRelease.bits.MKeyRelease )
                 {
@@ -181,6 +193,14 @@ void App_ReadyModeMKeyProcess(void)
                     uKeyRelease.bits.MKeyRelease = 1;
                     lcd_badface_clr();	//清哭脸
                     lcd_smileface_clr();	//显笑脸
+					#if Have_Ntc_Fun
+					if( eTestmode_num == Foreheadmode )
+						eTestmode_num = Objectmode;
+					else if( eTestmode_num == Objectmode )
+						eTestmode_num = Airmode;
+					else
+						eTestmode_num = Foreheadmode;
+					#else
                     if( eTestmode_num == Objectmode )
                     {
                         eTestmode_num = Foreheadmode;
@@ -193,7 +213,8 @@ void App_ReadyModeMKeyProcess(void)
                         lcd_forehead_clr();	//清除额温标志
                         lcd_obj_en();		//清除物温标志					
                     }
-                    Disp_Ready();	//首次开机必须显示_ _._
+					#endif
+					Disp_Ready();	//首次开机必须显示_ _._
                     //切换模式，各标志位初始化
                     Adc_Channel_Init(TPTONTC);		//重新采集ntc
                     F_Mem_FirstEnter = 0;	//清首次进入记忆模式标志位
@@ -247,7 +268,6 @@ void App_MemoryModeTKeyProcess(void)
 	if( uKeyPress.bits.TKeyPress && !uKeyRelease.bits.TKeyRelease && !uErrFlag.bits.Er2)
 	{
 		Auto_TurnOff_Time_Sel();	//按下关机时间清0
-		LTR553_Init();
 		//关背光
 		LED_CloseAll();
 		lcd_mem_clr();	//消隐记忆符号
@@ -259,6 +279,14 @@ void App_MemoryModeTKeyProcess(void)
         }
 		
 		eMain_Task = Task_ReadyMode;
+#if Have_Ntc_Fun
+		if( eTestmode_num == Airmode )
+		{
+			eReadyTask_Sta = Ready_Refresh;
+			return;
+		}
+#endif
+		LTR553_Init();
 		//准备进入测量模式
 		eReadyTask_Sta = Ready_DistanceCheck;
 

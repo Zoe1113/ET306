@@ -70,8 +70,20 @@ void App_ReadyMode(void)
 		case Ready_WaitReady:
             Auto_TurnOff_Time_Sel();
 			eReadyTask_Sta = Ready_ReadyOk;					//当准备好，才可以跳到Ready_ReadyOk
+#if Have_Ntc_Fun
+			if( eTestmode_num == Airmode )
+				eReadyTask_Sta = Ready_DisAir;
+#endif
 			break;
 
+#if Have_Ntc_Fun
+		case Ready_DisAir:
+			uStaFlag.bits.Fever = 0;
+			F_Mem_FirstEnter = 0;
+			if( !uErrFlag.bits.Er2 )
+				Disp_Temp(1, 0, uSetFlag.bits.Unit, Temp_Resolution_Adjust(CToF(g_NtcStep)));
+			break;
+#endif
 				//已就绪状态
 		case Ready_ReadyOk:
             uStaFlag.bits.Fever = 0;

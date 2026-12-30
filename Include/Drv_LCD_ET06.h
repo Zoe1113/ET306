@@ -39,6 +39,11 @@ sfr lcd16 = 0xf10 ;
 #define lcd_tempsign        0x08
 #define lcd_ble             0x08
 
+#if Have_Ntc_Fun && !Func_Ble
+#define lcd_ambient_en()    { lcd6 |= lcd_tempsign; }
+#define lcd_ambient_clr()   { lcd6 &= ~lcd_tempsign; }
+#endif
+
 //显示指定lcd图标
 #define lcd_mem_en()    { lcd8 |= lcd_mem; }	    //M点亮
 #define lcd_bat_en()    { lcd8 |= lcd_bat; }

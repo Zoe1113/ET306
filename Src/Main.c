@@ -136,7 +136,7 @@ void main(void)
 			}
 
 			//自动关机
-            if (eMain_Task != Task_Testingmode || eMain_Task != Task_Calimode || eMain_Task != Task_Discali || eMain_Task != Task_BondTestmode ) /* 校准模式和绑定模式以及测量模式不会自动关机 */
+            if (eMain_Task != Task_Testingmode && eMain_Task != Task_Calimode && eMain_Task != Task_Discali && eMain_Task != Task_BondTestmode ) /* 校准模式和绑定模式以及测量模式不会自动关机 */
 				Auto_TurnOff();
 		}
 
